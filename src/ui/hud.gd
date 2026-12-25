@@ -3,15 +3,15 @@ extends CanvasLayer
 
 var _toast_tween: Tween
 
-@onready var money_label: Label = $TopLeft/VBox/MoneyLabel
-@onready var trash_label: Label = $TopLeft/VBox/TrashLabel
-@onready var orders_label: Label = $TopLeft/VBox/OrdersLabel
+@onready var money_label: Label = $TopLeft/Panel/Margin/VBox/MoneyLabel
+@onready var trash_label: Label = $TopLeft/Panel/Margin/VBox/TrashLabel
+@onready var orders_label: Label = $TopLeft/Panel/Margin/VBox/OrdersLabel
 @onready var prompt_label: Label = $CenterPrompt/PromptLabel
 @onready var lift_container: VBoxContainer = $LiftOverlay
 @onready var lift_label: Label = $LiftOverlay/LiftLabel
 @onready var lift_bar: ProgressBar = $LiftOverlay/LiftBar
 @onready var held_panel: PanelContainer = $BottomLeft/HeldPanel
-@onready var held_label: Label = $BottomLeft/HeldPanel/HeldLabel
+@onready var held_label: Label = $BottomLeft/HeldPanel/HeldMargin/HeldLabel
 @onready var toast_label: Label = $TopCenter/ToastLabel
 
 
@@ -23,6 +23,7 @@ func _ready() -> void:
 
 	EventBus.money_changed.connect(_update_money)
 	EventBus.backlog_progress_changed.connect(_on_backlog_progress_changed)
+	EventBus.backlog_cleared.connect(_on_backlog_cleared)
 	EventBus.hud_toast_requested.connect(_show_toast)
 
 
@@ -42,8 +43,12 @@ func _on_backlog_progress_changed(_zone_id: StringName, trash_done: int, trash_t
 	trash_label.text = "Basura: %d/%d" % [trash_done, trash_total]
 	orders_label.text = "Envíos pendientes: %d/%d" % [orders_done, orders_total]
 	if trash_done >= trash_total and orders_done >= orders_total:
-		trash_label.text = "Rescate completado ✓"
-		orders_label.text = "Operación activa"
+		_on_backlog_cleared(_zone_id)
+
+
+func _on_backlog_cleared(_zone_id: StringName) -> void:
+	trash_label.text = "Rescate completado ✓"
+	orders_label.text = "Operación activa"
 
 
 func _on_prompt_changed(prompt_text: String) -> void:

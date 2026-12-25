@@ -370,10 +370,12 @@ mesh = SubResource("BoxMesh_spawner_pad")
 [node name="SpawnerLabel" type="Label3D" parent="Stations/OrderSpawnerPad"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
 billboard = 1
+pixel_size = 0.0045
 text = "ENTRADAS"
-font_size = 34
-modulate = Color(1, 0.92, 0.6, 1)
-outline_size = 6
+font_size = 48
+modulate = Color(1, 0.94, 0.65, 1)
+outline_size = 4
+outline_modulate = Color(0.15, 0.12, 0.05, 0.9)
 
 [node name="OrderSpawner" type="Node3D" parent="Stations"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0.35, -4.8)
@@ -447,17 +449,19 @@ mesh = SubResource("BoxMesh_secb_roof")
 
 [node name="PreviewLight" type="OmniLight3D" parent="SectorB_PreviewHall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.0, 0)
-light_color = Color(0.86, 0.94, 1, 1)
-light_energy = 1.6
+light_color = Color(0.88, 0.94, 1, 1)
+light_energy = 1.25
 omni_range = 14.0
 
 [node name="PreviewLabel" type="Label3D" parent="SectorB_PreviewHall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
 billboard = 1
+pixel_size = 0.0055
 text = "SECTOR B — NAVE CENTRAL\n(Listo para expandir en Fase 3)"
-font_size = 48
-modulate = Color(0.92, 0.96, 1, 1)
-outline_size = 8
+font_size = 46
+modulate = Color(0.95, 0.98, 1, 1)
+outline_size = 4
+outline_modulate = Color(0.08, 0.1, 0.14, 0.9)
 
 [node name="InitialItems" type="Node3D" parent="."]
 

@@ -25,7 +25,10 @@ func _ready() -> void:
 	EventBus.upgrade_purchased.connect(_on_upgrade_purchased)
 	if ProgressionManager.is_zone_unlocked(target_zone_id):
 		_is_open = true
-		shutter_panel.position.y = _closed_y + open_height
+		shutter_panel.position.y = _closed_y + 1.8
+		shutter_panel.scale.y = 0.06
+		shutter_panel.collision_layer = 0
+		gate_label.visible = false
 	_update_lamp()
 
 
@@ -58,14 +61,17 @@ func interact(_player: Node) -> void:
 
 func _open_gate() -> void:
 	_is_opening = true
+	gate_label.visible = false
 	ProgressionManager.unlock_zone(target_zone_id)
 	_update_lamp()
 	EventBus.hud_toast_requested.emit("¡Abriendo portón %s!" % gate_title)
-	var tween: Tween = create_tween()
+	var tween: Tween = create_tween().set_parallel(true)
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(shutter_panel, "position:y", _closed_y + open_height, open_duration)
+	tween.tween_property(shutter_panel, "position:y", _closed_y + 1.8, open_duration)
+	tween.tween_property(shutter_panel, "scale:y", 0.06, open_duration)
 	await tween.finished
+	shutter_panel.collision_layer = 0
 	_is_opening = false
 	_is_open = true
 	_update_lamp()

@@ -25,7 +25,7 @@ func _physics_process(delta: float) -> void:
 
 	var weight: float = held_item.item_data.weight_kg if held_item.item_data != null else 2.0
 	var follow_speed: float = clampf(19.0 - weight * 0.45, 7.0, 19.0)
-	var heavy_dip: float = -0.14 if weight >= 15.0 else (-0.05 if weight >= 7.0 else 0.0)
+	var heavy_dip: float = -0.22 if weight >= 15.0 else (-0.06 if weight >= 7.0 else 0.0)
 	var target_pos: Vector3 = hold_point.global_position + Vector3(0.0, heavy_dip, 0.0)
 
 	var alpha: float = clampf(follow_speed * delta, 0.0, 1.0)

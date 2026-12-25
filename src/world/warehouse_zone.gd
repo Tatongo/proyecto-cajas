@@ -70,6 +70,6 @@ func _apply_remodel() -> void:
 			for child in lights_root.get_children():
 				if child is OmniLight3D:
 					var light: OmniLight3D = child
-					light.light_color = Color(1.0, 0.98, 0.92, 1.0)
-					light.light_energy = 2.4
-					light.omni_range = 13.0
+					light.light_color = Color(1.0, 0.98, 0.93, 1.0)
+					light.light_energy = 1.45
+					light.omni_range = 12.5

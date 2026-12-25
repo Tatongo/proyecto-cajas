@@ -6,6 +6,7 @@
 size = Vector3(1.6, 0.4, 1.6)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pad"]
+resource_local_to_scene = true
 transparency = 1
 albedo_color = Color(0.18, 0.44, 0.78, 0.45)
 roughness = 0.3
@@ -34,6 +35,8 @@ mesh = SubResource("BoxMesh_pad")
 [node name="Label3D" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 billboard = 1
+pixel_size = 0.0045
 text = "MEJORA\n$100"
-font_size = 34
-outline_size = 7
+font_size = 46
+outline_size = 4
+outline_modulate = Color(0.08, 0.1, 0.12, 0.9)

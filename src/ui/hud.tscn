@@ -26,26 +26,43 @@ color = Color(1, 1, 1, 0.88)
 [node name="TopLeft" type="MarginContainer" parent="."]
 offset_left = 20.0
 offset_top = 18.0
-offset_right = 320.0
+offset_right = 300.0
 offset_bottom = 128.0
 mouse_filter = 2
 
-[node name="VBox" type="VBoxContainer" parent="TopLeft"]
+[node name="Panel" type="PanelContainer" parent="TopLeft"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="TopLeft/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="TopLeft/Panel/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="MoneyLabel" type="Label" parent="TopLeft/VBox"]
+[node name="MoneyLabel" type="Label" parent="TopLeft/Panel/Margin/VBox"]
 layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 28
 text = "$ 0"
 
-[node name="TrashLabel" type="Label" parent="TopLeft/VBox"]
+[node name="TrashLabel" type="Label" parent="TopLeft/Panel/Margin/VBox"]
 layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.75)
+theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 16
 text = "Basura: 0/6"
 
-[node name="OrdersLabel" type="Label" parent="TopLeft/VBox"]
+[node name="OrdersLabel" type="Label" parent="TopLeft/Panel/Margin/VBox"]
 layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.75)
+theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 16
 text = "Envíos pendientes: 0/4"
 
@@ -53,14 +70,16 @@ text = "Envíos pendientes: 0/4"
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -280.0
+offset_left = -320.0
 offset_top = 24.0
-offset_right = 280.0
+offset_right = 320.0
 offset_bottom = 64.0
 mouse_filter = 2
 
 [node name="ToastLabel" type="Label" parent="TopCenter"]
 layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 
@@ -70,14 +89,16 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -280.0
+offset_left = -320.0
 offset_top = 26.0
-offset_right = 280.0
+offset_right = 320.0
 offset_bottom = 66.0
 mouse_filter = 2
 
 [node name="PromptLabel" type="Label" parent="CenterPrompt"]
 layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 
@@ -95,6 +116,8 @@ mouse_filter = 2
 
 [node name="LiftLabel" type="Label" parent="LiftOverlay"]
 layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 14
 text = "Levantando..."
 horizontal_alignment = 1
@@ -111,7 +134,7 @@ anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
 offset_top = -78.0
-offset_right = 460.0
+offset_right = 500.0
 offset_bottom = -20.0
 mouse_filter = 2
 
@@ -119,7 +142,14 @@ mouse_filter = 2
 layout_mode = 2
 mouse_filter = 2
 
-[node name="HeldLabel" type="Label" parent="BottomLeft/HeldPanel"]
+[node name="HeldMargin" type="MarginContainer" parent="BottomLeft/HeldPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 6
+
+[node name="HeldLabel" type="Label" parent="BottomLeft/HeldPanel/HeldMargin"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "En mano: —"
@@ -130,7 +160,7 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -410.0
+offset_left = -580.0
 offset_top = -52.0
 offset_right = -20.0
 offset_bottom = -18.0
@@ -138,6 +168,8 @@ mouse_filter = 2
 
 [node name="ControlsHint" type="Label" parent="BottomRight"]
 layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 13
 text = "WASD Mover | E Interactuar | G/Click Der. Soltar | F Sellar | Esc Mouse"
 horizontal_alignment = 2
