@@ -1,0 +1,23 @@
+extends Node
+## Global signal hub decoupling gameplay, UI, progression, and economy systems.
+
+@warning_ignore("unused_signal")
+signal money_changed(new_amount: int, delta: int)
+@warning_ignore("unused_signal")
+signal item_picked_up(item: Node)
+@warning_ignore("unused_signal")
+signal item_dropped(item: Node)
+@warning_ignore("unused_signal")
+signal trash_disposed(payout: int, zone_id: StringName)
+@warning_ignore("unused_signal")
+signal package_shipped(payout: int, was_backlog: bool, zone_id: StringName)
+@warning_ignore("unused_signal")
+signal backlog_progress_changed(zone_id: StringName, trash_done: int, trash_total: int, orders_done: int, orders_total: int)
+@warning_ignore("unused_signal")
+signal backlog_cleared(zone_id: StringName)
+@warning_ignore("unused_signal")
+signal upgrade_purchased(upgrade: UpgradeData)
+@warning_ignore("unused_signal")
+signal zone_unlocked(zone_id: StringName)
+@warning_ignore("unused_signal")
+signal hud_toast_requested(message: String)

@@ -1,0 +1,143 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/ui/hud.gd" id="1_script"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_script")
+
+[node name="Crosshair" type="CenterContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = 8.0
+mouse_filter = 2
+
+[node name="Dot" type="ColorRect" parent="Crosshair"]
+custom_minimum_size = Vector2(6, 6)
+layout_mode = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0.88)
+
+[node name="TopLeft" type="MarginContainer" parent="."]
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 320.0
+offset_bottom = 128.0
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="TopLeft"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MoneyLabel" type="Label" parent="TopLeft/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "$ 0"
+
+[node name="TrashLabel" type="Label" parent="TopLeft/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Basura: 0/6"
+
+[node name="OrdersLabel" type="Label" parent="TopLeft/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Envíos pendientes: 0/4"
+
+[node name="TopCenter" type="CenterContainer" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 24.0
+offset_right = 280.0
+offset_bottom = 64.0
+mouse_filter = 2
+
+[node name="ToastLabel" type="Label" parent="TopCenter"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="CenterPrompt" type="CenterContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = 26.0
+offset_right = 280.0
+offset_bottom = 66.0
+mouse_filter = 2
+
+[node name="PromptLabel" type="Label" parent="CenterPrompt"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="LiftOverlay" type="VBoxContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -130.0
+offset_top = 68.0
+offset_right = 130.0
+offset_bottom = 118.0
+mouse_filter = 2
+
+[node name="LiftLabel" type="Label" parent="LiftOverlay"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Levantando..."
+horizontal_alignment = 1
+
+[node name="LiftBar" type="ProgressBar" parent="LiftOverlay"]
+custom_minimum_size = Vector2(260, 18)
+layout_mode = 2
+mouse_filter = 2
+show_percentage = false
+
+[node name="BottomLeft" type="MarginContainer" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -78.0
+offset_right = 460.0
+offset_bottom = -20.0
+mouse_filter = 2
+
+[node name="HeldPanel" type="PanelContainer" parent="BottomLeft"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HeldLabel" type="Label" parent="BottomLeft/HeldPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "En mano: —"
+
+[node name="BottomRight" type="MarginContainer" parent="."]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -410.0
+offset_top = -52.0
+offset_right = -20.0
+offset_bottom = -18.0
+mouse_filter = 2
+
+[node name="ControlsHint" type="Label" parent="BottomRight"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "WASD Mover | E Interactuar | G/Click Der. Soltar | F Sellar | Esc Mouse"
+horizontal_alignment = 2

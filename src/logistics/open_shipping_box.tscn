@@ -1,0 +1,64 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://src/logistics/open_shipping_box.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/logistics/carryable_box.tscn" id="2_box_scene"]
+[ext_resource type="Resource" path="res://data/items/parcel_small_a.tres" id="3_small"]
+[ext_resource type="Resource" path="res://data/items/parcel_medium_b.tres" id="4_medium"]
+[ext_resource type="Material" path="res://assets/materials/mat_cardboard_light.tres" id="5_cardboard"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_box"]
+size = Vector3(0.7, 0.36, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_base"]
+material = ExtResource("5_cardboard")
+size = Vector3(0.7, 0.04, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_x"]
+material = ExtResource("5_cardboard")
+size = Vector3(0.04, 0.34, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_z"]
+material = ExtResource("5_cardboard")
+size = Vector3(0.7, 0.34, 0.04)
+
+[node name="OpenShippingBox" type="StaticBody3D"]
+collision_layer = 5
+collision_mask = 0
+script = ExtResource("1_script")
+box_scene = ExtResource("2_box_scene")
+small_parcel_data = ExtResource("3_small")
+medium_parcel_data = ExtResource("4_medium")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+shape = SubResource("BoxShape3D_box")
+
+[node name="BaseMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("BoxMesh_base")
+
+[node name="WallLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33, 0.18, 0)
+mesh = SubResource("BoxMesh_wall_x")
+
+[node name="WallRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 0.18, 0)
+mesh = SubResource("BoxMesh_wall_x")
+
+[node name="WallBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, -0.28)
+mesh = SubResource("BoxMesh_wall_z")
+
+[node name="WallFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.28)
+mesh = SubResource("BoxMesh_wall_z")
+
+[node name="ItemSlots" type="Node3D" parent="."]
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+billboard = 1
+text = "EMBALAR (0/3)"
+font_size = 36
+modulate = Color(0.98, 0.96, 0.9, 1)
+outline_size = 7

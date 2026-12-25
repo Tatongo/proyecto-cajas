@@ -1,0 +1,96 @@
+class_name ShutterGate
+extends Node3D
+## Industrial roll-up shutter gate connecting two warehouse zones with a side control switch.
+
+@export var gate_title: String = "SECTOR B"
+@export var unlock_upgrade: UpgradeData
+@export var target_zone_id: StringName = &"zone_02"
+@export var open_height: float = 3.6
+@export var open_duration: float = 2.2
+
+var _is_open: bool = false
+var _is_opening: bool = false
+var _closed_y: float = 0.0
+
+@onready var shutter_panel: StaticBody3D = $ShutterPanel
+@onready var gate_label: Label3D = $ShutterPanel/GateLabel
+@onready var status_lamp: MeshInstance3D = $ControlSwitch/StatusLamp
+
+
+func _ready() -> void:
+	_closed_y = shutter_panel.position.y
+	gate_label.text = gate_title
+	EventBus.backlog_cleared.connect(_on_state_changed)
+	EventBus.money_changed.connect(_on_money_changed)
+	EventBus.upgrade_purchased.connect(_on_upgrade_purchased)
+	if ProgressionManager.is_zone_unlocked(target_zone_id):
+		_is_open = true
+		shutter_panel.position.y = _closed_y + open_height
+	_update_lamp()
+
+
+func get_interaction_prompt(_player: Node) -> String:
+	if _is_open:
+		return "Portón %s abierto" % gate_title
+	if _is_opening:
+		return "Abriendo portón %s..." % gate_title
+	if unlock_upgrade == null:
+		return "Portón bloqueado"
+	if unlock_upgrade.requires_backlog_cleared and not ProgressionManager.is_backlog_cleared(unlock_upgrade.required_zone_id):
+		return "Portón %s — Limpiá el Galpón 1 primero" % gate_title
+	if not EconomyManager.can_afford(unlock_upgrade.cost):
+		return "Portón %s — $%d (faltan $%d)" % [gate_title, unlock_upgrade.cost, unlock_upgrade.cost - EconomyManager.money]
+	return "[E] Abrir Portón %s ($%d)" % [gate_title, unlock_upgrade.cost]
+
+
+func interact(_player: Node) -> void:
+	if _is_open or _is_opening or unlock_upgrade == null:
+		return
+	if unlock_upgrade.requires_backlog_cleared and not ProgressionManager.is_backlog_cleared(unlock_upgrade.required_zone_id):
+		EventBus.hud_toast_requested.emit("Terminá el rescate del Galpón 1 para abrir %s." % gate_title)
+		return
+	if not EconomyManager.can_afford(unlock_upgrade.cost):
+		EventBus.hud_toast_requested.emit("Necesitás $%d para abrir %s." % [unlock_upgrade.cost, gate_title])
+		return
+	if ProgressionManager.purchase_upgrade(unlock_upgrade):
+		_open_gate()
+
+
+func _open_gate() -> void:
+	_is_opening = true
+	ProgressionManager.unlock_zone(target_zone_id)
+	_update_lamp()
+	EventBus.hud_toast_requested.emit("¡Abriendo portón %s!" % gate_title)
+	var tween: Tween = create_tween()
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(shutter_panel, "position:y", _closed_y + open_height, open_duration)
+	await tween.finished
+	_is_opening = false
+	_is_open = true
+	_update_lamp()
+
+
+func _on_state_changed(_zone_id: StringName) -> void:
+	_update_lamp()
+
+
+func _on_money_changed(_new_amount: int, _delta: int) -> void:
+	_update_lamp()
+
+
+func _on_upgrade_purchased(upgrade: UpgradeData) -> void:
+	if unlock_upgrade != null and upgrade.id == unlock_upgrade.id and not _is_open and not _is_opening:
+		_open_gate()
+
+
+func _update_lamp() -> void:
+	if status_lamp == null or status_lamp.mesh == null:
+		return
+	var mat: StandardMaterial3D = status_lamp.mesh.material as StandardMaterial3D
+	if mat == null:
+		return
+	var ready: bool = _is_open or _is_opening or (unlock_upgrade != null and ProgressionManager.can_purchase_upgrade(unlock_upgrade))
+	var color: Color = Color(0.2, 0.92, 0.38, 1.0) if ready else Color(0.95, 0.25, 0.2, 1.0)
+	mat.albedo_color = color
+	mat.emission = color

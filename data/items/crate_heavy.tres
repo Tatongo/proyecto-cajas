@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CarryableData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/carryable_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"crate_heavy"
+display_name = "Caja pesada (B)"
+kind = 2
+size_tier = 2
+zone_tag = 2
+weight_kg = 24.0
+pickup_time = 0.85
+speed_multiplier = 0.52
+allow_sprint = false
+allow_jump = false
+payout = 75
+mesh_size = Vector3(0.85, 0.72, 0.85)
+box_color = Color(0.624, 0.451, 0.263, 1)
+label_color = Color(0.902, 0.722, 0.188, 1)

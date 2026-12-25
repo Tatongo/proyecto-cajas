@@ -1,0 +1,52 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/logistics/trash_bin.gd" id="1_script"]
+[ext_resource type="Material" path="res://assets/materials/mat_dumpster_green.tres" id="2_green"]
+[ext_resource type="Material" path="res://assets/materials/mat_trash_dark.tres" id="3_dark"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(1.5, 1.05, 1.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_body"]
+material = ExtResource("2_green")
+size = Vector3(1.5, 1.05, 1.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lid"]
+material = ExtResource("3_dark")
+size = Vector3(1.54, 0.1, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_drop"]
+size = Vector3(1.4, 0.7, 0.9)
+
+[node name="TrashBin" type="StaticBody3D"]
+collision_layer = 5
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="BodyMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
+mesh = SubResource("BoxMesh_body")
+
+[node name="LidMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.866025, -0.5, 0, 0.5, 0.866025, 0, 1.18, -0.45)
+mesh = SubResource("BoxMesh_lid")
+
+[node name="DropTrigger" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 4
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DropTrigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_drop")
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+billboard = 1
+text = "BASURA"
+font_size = 42
+modulate = Color(0.95, 0.97, 0.95, 1)
+outline_size = 8

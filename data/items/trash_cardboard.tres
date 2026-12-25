@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CarryableData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/carryable_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"trash_cardboard"
+display_name = "Cartón roto"
+kind = 0
+size_tier = 0
+zone_tag = 0
+weight_kg = 1.2
+pickup_time = 0.0
+speed_multiplier = 1.0
+allow_sprint = true
+allow_jump = true
+payout = 5
+mesh_size = Vector3(0.42, 0.16, 0.36)
+box_color = Color(0.322, 0.345, 0.376, 1)
+label_color = Color(0.55, 0.45, 0.34, 1)

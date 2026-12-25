@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/interaction/carryable_item.gd" id="1_script"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_default"]
+size = Vector3(0.45, 0.32, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_default"]
+size = Vector3(0.45, 0.32, 0.4)
+
+[node name="CarryableBox" type="RigidBody3D"]
+collision_layer = 4
+collision_mask = 5
+script = ExtResource("1_script")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_default")
+
+[node name="LabelStrip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0.208)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_default")

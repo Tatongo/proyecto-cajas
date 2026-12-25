@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tool_hand_truck"
+display_name = "Zorra / asistencia de carga"
+description = "Reduce el esfuerzo para levantar cajas pesadas y te permite caminar mucho más rápido cargándolas."
+category = 0
+cost = 180
+required_zone_id = &"zone_01"
+requires_backlog_cleared = false
+required_upgrades = Array[StringName]([])
+payout_bonus_add = 0.0
+heavy_speed_bonus_add = 0.35
+lift_time_multiplier = 0.4

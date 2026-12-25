@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ZoneData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/zone_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"zone_01"
+display_name = "Galpón 1 — Rescate"
+unlock_cost = 0
+initial_trash_count = 6
+initial_backlog_count = 4
+order_spawn_interval = 9.0
+unlocked_by_default = true

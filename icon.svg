@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <rect width="128" height="128" rx="22" fill="#2B3648"/>
+  <!-- Low-poly isometric cardboard box -->
+  <polygon points="64,18 108,40 64,62 20,40" fill="#E0B67D"/>
+  <polygon points="20,40 64,62 64,108 20,86" fill="#C48F52"/>
+  <polygon points="64,62 108,40 108,86 64,108" fill="#A5743E"/>
+  <!-- Tape stripe (orange accent) -->
+  <polygon points="56,22 72,30 28,52 20,48 20,40" fill="#DD6B20" opacity="0.92"/>
+  <polygon points="56,58 72,50 72,104 56,104" fill="#DD6B20" opacity="0.88"/>
+  <!-- Blue shipping label -->
+  <polygon points="75,72 99,60 99,78 75,90" fill="#F1F5F9"/>
+  <polygon points="79,76 95,68 95,73 79,81" fill="#2B6CB0"/>
+  <polygon points="79,82 91,76 91,79 79,85" fill="#475569"/>
+  <!-- Subtle crisp edges -->
+  <polyline points="20,40 64,62 108,40" fill="none" stroke="#6E4924" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="64" y1="62" x2="64" y2="108" stroke="#6E4924" stroke-width="2.5"/>
+</svg>

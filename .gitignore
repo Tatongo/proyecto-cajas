@@ -1,0 +1,25 @@
+# Godot 4.8+ cache and generated files
+.godot/
+/android/
+
+# Exported builds and presets
+export_presets.cfg
+builds/
+*.pck
+*.exe
+*.x86_64
+*.app
+*.dmg
+*.zip
+
+# Imported/generated translations
+*.translation
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+*.swp
+*~
