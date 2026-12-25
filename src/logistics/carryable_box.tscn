@@ -13,10 +13,14 @@ collision_layer = 4
 collision_mask = 5
 script = ExtResource("1_script")
 
+[node name="VisualRoot" type="Node3D" parent="."]
+
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+visible = false
 mesh = SubResource("BoxMesh_default")
 
 [node name="LabelStrip" type="MeshInstance3D" parent="."]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0.208)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]

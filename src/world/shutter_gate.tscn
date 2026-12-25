@@ -1,42 +1,58 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://src/world/shutter_gate.gd" id="1_script"]
 [ext_resource type="Material" path="res://assets/materials/mat_shutter_metal.tres" id="2_metal"]
-[ext_resource type="Material" path="res://assets/materials/mat_rack_orange.tres" id="3_orange"]
+[ext_resource type="Material" path="res://assets/materials/mat_shutter_sector_b.tres" id="3_sector_b"]
+[ext_resource type="Material" path="res://assets/materials/mat_hazard_yellow.tres" id="4_yellow"]
+[ext_resource type="Material" path="res://assets/materials/mat_truss_steel.tres" id="5_steel"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_door"]
 size = Vector3(4.2, 3.8, 0.22)
 
 [sub_resource type="BoxMesh" id="BoxMesh_door"]
 material = ExtResource("2_metal")
-size = Vector3(4.2, 3.8, 0.2)
+size = Vector3(4.2, 3.8, 0.16)
 
-[sub_resource type="BoxMesh" id="BoxMesh_frame_side"]
-material = ExtResource("3_orange")
-size = Vector3(0.22, 4.0, 0.36)
+[sub_resource type="QuadMesh" id="QuadMesh_front"]
+material = ExtResource("3_sector_b")
+size = Vector2(4.2, 3.8)
 
-[sub_resource type="BoxMesh" id="BoxMesh_frame_top"]
-material = ExtResource("3_orange")
-size = Vector3(4.64, 0.35, 0.42)
+[sub_resource type="BoxMesh" id="BoxMesh_hood"]
+material = ExtResource("2_metal")
+size = Vector3(4.56, 0.52, 0.48)
+
+[sub_resource type="BoxMesh" id="BoxMesh_track"]
+material = ExtResource("5_steel")
+size = Vector3(0.16, 3.9, 0.26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_conduit"]
+material = ExtResource("5_steel")
+size = Vector3(0.06, 2.7, 0.06)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_switch"]
-size = Vector3(0.55, 0.75, 0.35)
+size = Vector3(0.56, 0.86, 0.34)
 
 [sub_resource type="BoxMesh" id="BoxMesh_switch"]
-material = ExtResource("2_metal")
-size = Vector3(0.42, 0.62, 0.22)
+material = ExtResource("4_yellow")
+size = Vector3(0.46, 0.72, 0.24)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_btn_red"]
+albedo_color = Color(0.88, 0.24, 0.18, 1)
+emission_enabled = true
+emission = Color(0.88, 0.24, 0.18, 1)
+emission_energy_multiplier = 0.8
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lamp"]
 resource_local_to_scene = true
-albedo_color = Color(0.95, 0.25, 0.2, 1)
+albedo_color = Color(0.28, 0.72, 0.38, 1)
 emission_enabled = true
-emission = Color(0.95, 0.25, 0.2, 1)
-emission_energy_multiplier = 1.6
+emission = Color(0.28, 0.72, 0.38, 1)
+emission_energy_multiplier = 1.4
 
-[sub_resource type="BoxMesh" id="BoxMesh_lamp"]
-resource_local_to_scene = true
-material = SubResource("StandardMaterial3D_lamp")
-size = Vector3(0.18, 0.18, 0.1)
+[sub_resource type="CylinderMesh" id="CylinderMesh_btn"]
+top_radius = 0.105
+bottom_radius = 0.105
+height = 0.09
 
 [node name="ShutterGate" type="Node3D"]
 script = ExtResource("1_script")
@@ -52,27 +68,28 @@ shape = SubResource("BoxShape3D_door")
 [node name="DoorMesh" type="MeshInstance3D" parent="ShutterPanel"]
 mesh = SubResource("BoxMesh_door")
 
-[node name="GateLabel" type="Label3D" parent="ShutterPanel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0.13)
-text = "SECTOR B"
-font_size = 92
-modulate = Color(0.16, 0.18, 0.2, 1)
-outline_size = 0
+[node name="SectorBFront" type="MeshInstance3D" parent="ShutterPanel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.09)
+mesh = SubResource("QuadMesh_front")
 
-[node name="FrameLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.21, 2.0, 0)
-mesh = SubResource("BoxMesh_frame_side")
+[node name="RollerHood" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.02, 0.1)
+mesh = SubResource("BoxMesh_hood")
 
-[node name="FrameRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.21, 2.0, 0)
-mesh = SubResource("BoxMesh_frame_side")
+[node name="TrackLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.18, 1.95, 0.06)
+mesh = SubResource("BoxMesh_track")
 
-[node name="FrameTop" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.98, 0)
-mesh = SubResource("BoxMesh_frame_top")
+[node name="TrackRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.18, 1.95, 0.06)
+mesh = SubResource("BoxMesh_track")
+
+[node name="ConduitPipe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.68, 2.95, 0.06)
+mesh = SubResource("BoxMesh_conduit")
 
 [node name="ControlSwitch" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.65, 1.4, 0.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.68, 1.48, 0.12)
 collision_layer = 5
 collision_mask = 0
 
@@ -82,6 +99,12 @@ shape = SubResource("BoxShape3D_switch")
 [node name="SwitchMesh" type="MeshInstance3D" parent="ControlSwitch"]
 mesh = SubResource("BoxMesh_switch")
 
+[node name="RedStopButton" type="MeshInstance3D" parent="ControlSwitch"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -0.15, 0.14)
+material_override = SubResource("StandardMaterial3D_btn_red")
+mesh = SubResource("CylinderMesh_btn")
+
 [node name="StatusLamp" type="MeshInstance3D" parent="ControlSwitch"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.12)
-mesh = SubResource("BoxMesh_lamp")
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.16, 0.14)
+material_override = SubResource("StandardMaterial3D_lamp")
+mesh = SubResource("CylinderMesh_btn")

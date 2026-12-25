@@ -1,6 +1,6 @@
 class_name ShutterGate
 extends Node3D
-## Industrial roll-up shutter gate connecting two warehouse zones with a side control switch.
+## Industrial roll-up shutter gate connecting two warehouse zones with a yellow push-button control box.
 
 @export var gate_title: String = "SECTOR B"
 @export var unlock_upgrade: UpgradeData
@@ -13,13 +13,14 @@ var _is_opening: bool = false
 var _closed_y: float = 0.0
 
 @onready var shutter_panel: StaticBody3D = $ShutterPanel
-@onready var gate_label: Label3D = $ShutterPanel/GateLabel
+@onready var gate_label: Label3D = get_node_or_null("ShutterPanel/GateLabel")
 @onready var status_lamp: MeshInstance3D = $ControlSwitch/StatusLamp
 
 
 func _ready() -> void:
 	_closed_y = shutter_panel.position.y
-	gate_label.text = gate_title
+	if gate_label != null:
+		gate_label.text = gate_title
 	EventBus.backlog_cleared.connect(_on_state_changed)
 	EventBus.money_changed.connect(_on_money_changed)
 	EventBus.upgrade_purchased.connect(_on_upgrade_purchased)
@@ -28,7 +29,8 @@ func _ready() -> void:
 		shutter_panel.position.y = _closed_y + 1.8
 		shutter_panel.scale.y = 0.06
 		shutter_panel.collision_layer = 0
-		gate_label.visible = false
+		if gate_label != null:
+			gate_label.visible = false
 	_update_lamp()
 
 
@@ -61,7 +63,8 @@ func interact(_player: Node) -> void:
 
 func _open_gate() -> void:
 	_is_opening = true
-	gate_label.visible = false
+	if gate_label != null:
+		gate_label.visible = false
 	ProgressionManager.unlock_zone(target_zone_id)
 	_update_lamp()
 	EventBus.hud_toast_requested.emit("¡Abriendo portón %s!" % gate_title)
@@ -91,12 +94,15 @@ func _on_upgrade_purchased(upgrade: UpgradeData) -> void:
 
 
 func _update_lamp() -> void:
-	if status_lamp == null or status_lamp.mesh == null:
+	if status_lamp == null:
 		return
-	var mat: StandardMaterial3D = status_lamp.mesh.material as StandardMaterial3D
+	var mat: StandardMaterial3D = status_lamp.material_override as StandardMaterial3D
+	if mat == null and status_lamp.mesh != null:
+		mat = status_lamp.mesh.material as StandardMaterial3D
 	if mat == null:
 		return
 	var ready: bool = _is_open or _is_opening or (unlock_upgrade != null and ProgressionManager.can_purchase_upgrade(unlock_upgrade))
-	var color: Color = Color(0.2, 0.92, 0.38, 1.0) if ready else Color(0.95, 0.25, 0.2, 1.0)
+	var color: Color = Color(0.2, 0.92, 0.38, 1.0) if ready else Color(0.32, 0.56, 0.38, 1.0)
 	mat.albedo_color = color
 	mat.emission = color
+	mat.emission_energy_multiplier = 2.0 if ready else 0.45

@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/cardboard_parcel_albedo.png" id="1_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/cardboard_parcel_normal.png" id="2_nrm"]
+
+[resource]
+resource_name = "CardboardParcel"
+albedo_texture = ExtResource("1_alb")
+roughness = 0.85
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_nrm")

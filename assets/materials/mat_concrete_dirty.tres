@@ -1,6 +1,15 @@
-[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+[gd_resource type="StandardMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_dirty_albedo.png" id="1_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_dirty_rough.png" id="2_rgh"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_dirty_normal.png" id="3_nrm"]
 
 [resource]
 resource_name = "ConcreteDirty"
-albedo_color = Color(0.58, 0.55, 0.49, 1)
-roughness = 0.92
+albedo_texture = ExtResource("1_alb")
+roughness_texture = ExtResource("2_rgh")
+normal_enabled = true
+normal_scale = 0.75
+normal_texture = ExtResource("3_nrm")
+uv1_scale = Vector3(0.32, 0.32, 0.32)
+uv1_triplanar = true

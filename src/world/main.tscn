@@ -6,10 +6,10 @@
 [ext_resource type="PackedScene" path="res://src/ui/hud.tscn" id="4_hud"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
-sky_top_color = Color(0.42, 0.62, 0.85, 1)
-sky_horizon_color = Color(0.88, 0.86, 0.78, 1)
-ground_bottom_color = Color(0.32, 0.34, 0.35, 1)
-ground_horizon_color = Color(0.76, 0.74, 0.68, 1)
+sky_top_color = Color(0.56, 0.72, 0.9, 1)
+sky_horizon_color = Color(0.95, 0.89, 0.78, 1)
+ground_bottom_color = Color(0.38, 0.36, 0.33, 1)
+ground_horizon_color = Color(0.84, 0.79, 0.71, 1)
 
 [sub_resource type="Sky" id="Sky_main"]
 sky_material = SubResource("ProceduralSkyMaterial_sky")
@@ -18,10 +18,13 @@ sky_material = SubResource("ProceduralSkyMaterial_sky")
 background_mode = 2
 sky = SubResource("Sky_main")
 ambient_light_source = 3
+ambient_light_color = Color(0.98, 0.92, 0.82, 1)
 ambient_light_energy = 0.42
-tonemap_mode = 2
+tonemap_mode = 3
+tonemap_exposure = 0.95
 ssao_enabled = true
-ssao_intensity = 1.2
+ssao_radius = 0.9
+ssao_intensity = 1.8
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -30,10 +33,11 @@ script = ExtResource("1_main")
 environment = SubResource("Environment_main")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.819152, -0.32899, 0.471881, 0, 0.819152, 0.573576, -0.573576, -0.469846, 0.67101, 6, 10, 6)
-light_color = Color(1, 0.96, 0.88, 1)
-light_energy = 1.25
+transform = Transform3D(0.766044, -0.413176, 0.492404, 0, 0.766044, 0.642788, -0.642788, -0.492404, 0.586824, 8, 11, 5)
+light_color = Color(1, 0.91, 0.76, 1)
+light_energy = 1.55
 shadow_enabled = true
+shadow_blur = 1.6
 
 [node name="Zone01_SmallWarehouse" parent="." instance=ExtResource("2_zone1")]
 

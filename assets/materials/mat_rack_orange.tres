@@ -1,7 +1,9 @@
-[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/rack_orange_albedo.png" id="1_alb"]
 
 [resource]
 resource_name = "RackOrange"
-albedo_color = Color(0.867, 0.42, 0.125, 1)
-metallic = 0.2
-roughness = 0.55
+albedo_texture = ExtResource("1_alb")
+metallic = 0.22
+roughness = 0.48

@@ -1,6 +1,11 @@
-[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_clean_albedo.png" id="1_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_clean_rough.png" id="2_rgh"]
 
 [resource]
 resource_name = "ConcreteClean"
-albedo_color = Color(0.76, 0.79, 0.82, 1)
-roughness = 0.48
+albedo_texture = ExtResource("1_alb")
+roughness_texture = ExtResource("2_rgh")
+uv1_scale = Vector3(0.32, 0.32, 0.32)
+uv1_triplanar = true

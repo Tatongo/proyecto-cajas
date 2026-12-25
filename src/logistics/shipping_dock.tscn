@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/logistics/shipping_dock.gd" id="1_script"]
 [ext_resource type="Material" path="res://assets/materials/mat_dispatch_zone.tres" id="2_green"]
-[ext_resource type="Material" path="res://assets/materials/mat_hazard_yellow.tres" id="3_yellow"]
+[ext_resource type="Material" path="res://assets/materials/mat_hazard_stripe.tres" id="3_yellow"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_trigger"]
 size = Vector3(2.8, 1.3, 2.2)

@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+
+[resource]
+resource_name = "GarbageBag"
+albedo_color = Color(0.14, 0.15, 0.17, 1)
+metallic = 0.08
+roughness = 0.4

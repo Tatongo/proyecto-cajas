@@ -1,7 +1,11 @@
-[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/rack_blue_albedo.png" id="1_alb"]
 
 [resource]
 resource_name = "RackBlue"
-albedo_color = Color(0.169, 0.424, 0.69, 1)
+albedo_texture = ExtResource("1_alb")
 metallic = 0.25
-roughness = 0.55
+roughness = 0.5
+uv1_scale = Vector3(1.0, 1.8, 1.0)
+uv1_triplanar = true

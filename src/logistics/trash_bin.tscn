@@ -1,22 +1,38 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/logistics/trash_bin.gd" id="1_script"]
 [ext_resource type="Material" path="res://assets/materials/mat_dumpster_green.tres" id="2_green"]
-[ext_resource type="Material" path="res://assets/materials/mat_trash_dark.tres" id="3_dark"]
+[ext_resource type="Material" path="res://assets/materials/mat_dumpster_lid.tres" id="3_lid"]
+[ext_resource type="Material" path="res://assets/materials/mat_trash_dark.tres" id="4_dark"]
+[ext_resource type="PackedScene" path="res://assets/models/garbage_bag.glb" id="5_bag"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
-size = Vector3(1.5, 1.05, 1.0)
+size = Vector3(1.56, 1.08, 1.02)
 
 [sub_resource type="BoxMesh" id="BoxMesh_body"]
 material = ExtResource("2_green")
-size = Vector3(1.5, 1.05, 1.0)
+size = Vector3(1.5, 0.94, 0.96)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rim"]
+material = ExtResource("2_green")
+size = Vector3(1.58, 0.08, 1.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pocket"]
+material = ExtResource("4_dark")
+size = Vector3(0.08, 0.14, 0.86)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wheel"]
+material = ExtResource("4_dark")
+top_radius = 0.08
+bottom_radius = 0.08
+height = 0.07
 
 [sub_resource type="BoxMesh" id="BoxMesh_lid"]
-material = ExtResource("3_dark")
-size = Vector3(1.54, 0.1, 0.45)
+material = ExtResource("3_lid")
+size = Vector3(1.54, 0.09, 0.56)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_drop"]
-size = Vector3(1.4, 0.7, 0.9)
+size = Vector3(1.42, 0.72, 0.9)
 
 [node name="TrashBin" type="StaticBody3D"]
 collision_layer = 5
@@ -24,30 +40,62 @@ collision_mask = 0
 script = ExtResource("1_script")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 0)
 shape = SubResource("BoxShape3D_body")
 
 [node name="BodyMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.61, 0)
 mesh = SubResource("BoxMesh_body")
 
+[node name="RimMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, 0)
+mesh = SubResource("BoxMesh_rim")
+
+[node name="PocketL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.77, 0.62, 0)
+mesh = SubResource("BoxMesh_pocket")
+
+[node name="PocketR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 0.62, 0)
+mesh = SubResource("BoxMesh_pocket")
+
+[node name="WheelFL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.58, 0.08, 0.34)
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="WheelFR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.58, 0.08, 0.34)
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="WheelBL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.58, 0.08, -0.34)
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="WheelBR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.58, 0.08, -0.34)
+mesh = SubResource("CylinderMesh_wheel")
+
 [node name="LidMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.866025, -0.5, 0, 0.5, 0.866025, 0, 1.18, -0.45)
+transform = Transform3D(1, 0, 0, 0, 0.819152, -0.573576, 0, 0.573576, 0.819152, 0, 1.24, -0.44)
 mesh = SubResource("BoxMesh_lid")
+
+[node name="GarbageBagProp" parent="." instance=ExtResource("5_bag")]
+transform = Transform3D(0.95, 0, 0.31, 0, 1, 0, -0.31, 0, 0.95, 1.05, 0, 0.25)
 
 [node name="DropTrigger" type="Area3D" parent="."]
 collision_layer = 8
 collision_mask = 4
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="DropTrigger"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 shape = SubResource("BoxShape3D_drop")
 
 [node name="Label3D" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.68, 0)
 billboard = 1
+pixel_size = 0.0038
 text = "BASURA"
-font_size = 48
+font_size = 44
 modulate = Color(0.96, 0.98, 0.96, 1)
 outline_size = 4
 outline_modulate = Color(0.08, 0.12, 0.09, 0.9)

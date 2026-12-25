@@ -1,15 +1,29 @@
 class_name CarryableItem
 extends RigidBody3D
 ## Reusable physical item (trash, loose product, sealed parcel, or heavy crate).
-## Configures mesh, collision, mass, and shipping label visuals from CarryableData.
+## Configures GLB stylized low-poly meshes, PBR materials, collision, and labels from CarryableData.
+
+const GLB_CRATE_HEAVY: PackedScene = preload("res://assets/models/crate_heavy.glb")
+const GLB_CARDBOARD_BOX: PackedScene = preload("res://assets/models/cardboard_box_closed.glb")
+const GLB_TRASH_FLAT: PackedScene = preload("res://assets/models/trash_flat_cardboard.glb")
+const GLB_TRASH_CRUMPLED: PackedScene = preload("res://assets/models/trash_crumpled.glb")
+
+const MAT_CARDBOARD_PARCEL: Material = preload("res://assets/materials/mat_cardboard_parcel.tres")
+const MAT_WOOD_CRATE: Material = preload("res://assets/materials/mat_wood_crate.tres")
+const MAT_WOOD_PALLET: Material = preload("res://assets/materials/mat_wood_pallet.tres")
+const MAT_CARDBOARD_SCRAP: Material = preload("res://assets/materials/mat_cardboard_scrap.tres")
+const MAT_PAPER_CRUMPLED: Material = preload("res://assets/materials/mat_paper_crumpled.tres")
 
 @export var item_data: CarryableData
 @export var zone_id: StringName = &"zone_01"
 @export var is_backlog_order: bool = false
+## Visual variant selector (e.g. for TRASH: 0 = flat torn cardboard, 1 = crumpled paper wad).
+@export var visual_variant: int = 0
 
 var is_carried: bool = false
 
-@onready var mesh_instance: MeshInstance3D = $MeshInstance3D
+@onready var visual_root: Node3D = $VisualRoot
+@onready var fallback_mesh: MeshInstance3D = $MeshInstance3D
 @onready var label_strip: MeshInstance3D = $LabelStrip
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 
@@ -26,33 +40,117 @@ func apply_item_data() -> void:
 		return
 
 	mass = clampf(item_data.weight_kg, 0.5, 60.0)
-
-	var box_mesh := BoxMesh.new()
-	box_mesh.size = item_data.mesh_size
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = item_data.box_color
-	mat.roughness = 0.88 if item_data.kind != CarryableData.ItemKind.LOOSE_PRODUCT else 0.55
-	box_mesh.material = mat
-	mesh_instance.mesh = box_mesh
+	for child in visual_root.get_children():
+		child.queue_free()
 
 	var shape := BoxShape3D.new()
 	shape.size = item_data.mesh_size
 	collision_shape.shape = shape
 
-	if item_data.kind == CarryableData.ItemKind.TRASH:
-		label_strip.visible = false
+	fallback_mesh.visible = false
+	label_strip.visible = false
+
+	match item_data.kind:
+		CarryableData.ItemKind.TRASH:
+			_build_trash_visual(shape)
+		CarryableData.ItemKind.LOOSE_PRODUCT:
+			_build_loose_product_visual()
+		_:
+			if item_data.size_tier >= CarryableData.SizeTier.HEAVY:
+				_build_heavy_crate_visual()
+			else:
+				_build_parcel_visual()
+
+
+func _build_trash_visual(shape: BoxShape3D) -> void:
+	if visual_variant % 2 == 1:
+		var inst: Node3D = GLB_TRASH_CRUMPLED.instantiate() as Node3D
+		visual_root.add_child(inst)
+		_apply_material_to_tree(inst, MAT_PAPER_CRUMPLED, 0)
+		shape.size = Vector3(0.28, 0.24, 0.28)
 	else:
-		label_strip.visible = true
-		var strip_mesh := BoxMesh.new()
-		var sx: float = item_data.mesh_size.x * 0.55
-		var sy: float = maxf(0.06, item_data.mesh_size.y * 0.28)
-		strip_mesh.size = Vector3(sx, sy, 0.015)
-		var strip_mat := StandardMaterial3D.new()
-		strip_mat.albedo_color = item_data.label_color
-		strip_mat.roughness = 0.45
-		strip_mesh.material = strip_mat
-		label_strip.mesh = strip_mesh
-		label_strip.position = Vector3(0.0, item_data.mesh_size.y * 0.1, item_data.mesh_size.z * 0.5 + 0.008)
+		var inst: Node3D = GLB_TRASH_FLAT.instantiate() as Node3D
+		inst.position = Vector3(0.0, -0.02, 0.0)
+		visual_root.add_child(inst)
+		_apply_material_to_tree(inst, MAT_CARDBOARD_SCRAP, 0)
+		shape.size = Vector3(0.62, 0.09, 0.52)
+
+
+func _build_heavy_crate_visual() -> void:
+	var inst: Node3D = GLB_CRATE_HEAVY.instantiate() as Node3D
+	var base_sz := Vector3(0.85, 0.72, 0.85)
+	inst.scale = Vector3(
+		item_data.mesh_size.x / base_sz.x,
+		item_data.mesh_size.y / base_sz.y,
+		item_data.mesh_size.z / base_sz.z
+	)
+	visual_root.add_child(inst)
+	_apply_material_to_tree(inst, MAT_WOOD_CRATE, 0)
+	_apply_material_to_tree(inst, MAT_WOOD_PALLET, 1)
+
+	# Shipping label sticker on front upper corner of the wooden crate
+	label_strip.visible = true
+	var tag_mesh := BoxMesh.new()
+	tag_mesh.size = Vector3(0.18, 0.12, 0.015)
+	var tag_mat := StandardMaterial3D.new()
+	tag_mat.albedo_color = item_data.label_color
+	tag_mat.roughness = 0.55
+	tag_mesh.material = tag_mat
+	label_strip.mesh = tag_mesh
+	label_strip.position = Vector3(item_data.mesh_size.x * 0.2, item_data.mesh_size.y * 0.18, item_data.mesh_size.z * 0.5 + 0.008)
+
+
+func _build_parcel_visual() -> void:
+	var inst: Node3D = GLB_CARDBOARD_BOX.instantiate() as Node3D
+	inst.scale = item_data.mesh_size
+	visual_root.add_child(inst)
+	_apply_material_to_tree(inst, MAT_CARDBOARD_PARCEL, 0)
+
+	# Colored zone sticker on lower-right front so barcode label stays clear
+	label_strip.visible = true
+	var sticker_mesh := BoxMesh.new()
+	sticker_mesh.size = Vector3(item_data.mesh_size.x * 0.24, item_data.mesh_size.y * 0.22, 0.012)
+	var sticker_mat := StandardMaterial3D.new()
+	sticker_mat.albedo_color = item_data.label_color
+	sticker_mat.roughness = 0.45
+	sticker_mesh.material = sticker_mat
+	label_strip.mesh = sticker_mesh
+	label_strip.position = Vector3(
+		item_data.mesh_size.x * 0.26,
+		-item_data.mesh_size.y * 0.22,
+		item_data.mesh_size.z * 0.5 + 0.006
+	)
+
+
+func _build_loose_product_visual() -> void:
+	fallback_mesh.visible = true
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = item_data.mesh_size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = item_data.box_color
+	mat.roughness = 0.42
+	mat.metallic = 0.08
+	box_mesh.material = mat
+	fallback_mesh.mesh = box_mesh
+
+	label_strip.visible = true
+	var strip_mesh := BoxMesh.new()
+	strip_mesh.size = Vector3(item_data.mesh_size.x * 0.56, item_data.mesh_size.y * 0.34, 0.012)
+	var strip_mat := StandardMaterial3D.new()
+	strip_mat.albedo_color = item_data.label_color
+	strip_mat.roughness = 0.45
+	strip_mesh.material = strip_mat
+	label_strip.mesh = strip_mesh
+	label_strip.position = Vector3(0.0, 0.02, item_data.mesh_size.z * 0.5 + 0.007)
+
+
+func _apply_material_to_tree(node: Node, mat: Material, surface_idx: int) -> void:
+	if node is MeshInstance3D:
+		var mi: MeshInstance3D = node
+		if mi.mesh != null and surface_idx < mi.mesh.get_surface_count():
+			mi.set_surface_override_material(surface_idx, mat)
+	for child in node.get_children():
+		_apply_material_to_tree(child, mat, surface_idx)
 
 
 func get_pickup_duration(_player: Node) -> float:
