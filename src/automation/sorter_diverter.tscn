@@ -1,0 +1,43 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/automation/sorter_diverter.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/sorter_diverter.glb" id="2_mesh"]
+[ext_resource type="Material" path="res://assets/materials/mat_rack_orange.tres" id="3_orange"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_deck"]
+size = Vector3(1.28, 0.14, 1.28)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_detect"]
+size = Vector3(1.16, 0.72, 1.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_paddle"]
+material = ExtResource("3_orange")
+size = Vector3(0.95, 0.28, 0.08)
+
+[node name="SorterDiverter" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Model" parent="." instance=ExtResource("2_mesh")]
+
+[node name="DeckBody" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DeckBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
+shape = SubResource("BoxShape3D_deck")
+
+[node name="PaddlePivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46, 0.68, 0)
+
+[node name="PaddleMesh" type="MeshInstance3D" parent="PaddlePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0, 0)
+mesh = SubResource("BoxMesh_paddle")
+
+[node name="DetectArea" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 4
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DetectArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("BoxShape3D_detect")

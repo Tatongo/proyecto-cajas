@@ -12,6 +12,7 @@ func _ready() -> void:
 	EventBus.upgrade_purchased.connect(_on_upgrade_purchased)
 	EventBus.money_changed.connect(_on_money_changed)
 	EventBus.backlog_cleared.connect(_on_backlog_cleared)
+	EventBus.state_loaded.connect(_refresh_visuals)
 	_refresh_visuals()
 
 
@@ -20,8 +21,11 @@ func get_interaction_prompt(_player: Node) -> String:
 		return ""
 	if ProgressionManager.has_upgrade(upgrade_data.id):
 		return ""
+	for req_id in upgrade_data.required_upgrades:
+		if not ProgressionManager.has_upgrade(req_id):
+			return "%s (requiere mejora previa)" % upgrade_data.display_name
 	if upgrade_data.requires_backlog_cleared and not ProgressionManager.is_backlog_cleared(upgrade_data.required_zone_id):
-		return "%s (limpiá el Galpón 1 primero)" % upgrade_data.display_name
+		return "%s (limpiá el sector primero)" % upgrade_data.display_name
 	if not EconomyManager.can_afford(upgrade_data.cost):
 		return "%s — $%d (te faltan $%d)" % [upgrade_data.display_name, upgrade_data.cost, upgrade_data.cost - EconomyManager.money]
 	return "[E] Comprar: %s ($%d)" % [upgrade_data.display_name, upgrade_data.cost]

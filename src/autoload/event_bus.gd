@@ -1,5 +1,5 @@
 extends Node
-## Global signal hub decoupling gameplay, UI, progression, and economy systems.
+## Global signal hub decoupling gameplay, audio, UI, progression, and economy systems.
 
 @warning_ignore("unused_signal")
 signal money_changed(new_amount: int, delta: int)
@@ -21,3 +21,15 @@ signal upgrade_purchased(upgrade: UpgradeData)
 signal zone_unlocked(zone_id: StringName)
 @warning_ignore("unused_signal")
 signal hud_toast_requested(message: String)
+@warning_ignore("unused_signal")
+signal scanner_beeped()
+@warning_ignore("unused_signal")
+signal box_sealed()
+@warning_ignore("unused_signal")
+signal shutter_opened(zone_id: StringName)
+@warning_ignore("unused_signal")
+signal truck_departed(zone_id: StringName, bonus: int)
+@warning_ignore("unused_signal")
+signal automation_stats_changed()
+@warning_ignore("unused_signal")
+signal state_loaded()

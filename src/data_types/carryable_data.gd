@@ -39,6 +39,7 @@ enum ZoneTag {
 
 @export_group("Economy & Visuals")
 @export var payout: int = 10
+@export var is_fragile: bool = false
 @export var mesh_size: Vector3 = Vector3(0.45, 0.35, 0.4)
 @export var box_color: Color = Color(0.812, 0.635, 0.42, 1.0)
 @export var label_color: Color = Color(0.169, 0.424, 0.69, 1.0)

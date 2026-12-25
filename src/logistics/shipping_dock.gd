@@ -1,27 +1,56 @@
 class_name ShippingDock
 extends Area3D
-## Dispatch bay accepting SEALED_PACKAGE items via [E] interact or physical placement/drop.
+## Dispatch bay accepting SEALED_PACKAGE items via [E], physical drop, HandTruck batch, or AGV robot.
 
 @export var zone_id: StringName = &"zone_01"
+@export var dock_label: String = "ZONA DE DESPACHO"
+@export var express_bonus_multiplier: float = 1.0
+@export var only_express: bool = false
+
+@onready var label_3d: Label3D = get_node_or_null("Label3D")
 
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
+	if label_3d != null:
+		label_3d.text = dock_label
 
 
 func get_interaction_prompt(player: Node) -> String:
+	if player.has_method("is_pushing_cart") and player.is_pushing_cart():
+		var cart: HandTruck = player.get_pushed_cart()
+		var cnt: int = 0
+		for it in cart.carried_items:
+			if is_instance_valid(it) and it.item_data != null and it.item_data.kind == CarryableData.ItemKind.SEALED_PACKAGE:
+				cnt += 1
+		if cnt > 0:
+			return "[E] Despachar lote de zorra (%d cajas)" % cnt
+		return "%s — Cargá paquetes en la zorra" % dock_label
+
 	if not player.has_method("get_held_item"):
-		return "Zona de Despacho"
+		return dock_label
 	var held: CarryableItem = player.get_held_item()
 	if held == null:
-		return "Zona de Despacho (traé paquetes sellados)"
+		return "%s (traé paquetes sellados)" % dock_label
 	if held.item_data != null and held.item_data.kind == CarryableData.ItemKind.SEALED_PACKAGE:
-		var preview: int = int(round(float(held.item_data.payout) * EconomyManager.payout_multiplier))
+		var preview: int = _calc_preview_payout(held)
 		return "[E] Despachar %s (+$%d)" % [held.item_data.display_name, preview]
 	return "Solo se despachan paquetes sellados"
 
 
 func interact(player: Node) -> void:
+	if player.has_method("is_pushing_cart") and player.is_pushing_cart():
+		var cart: HandTruck = player.get_pushed_cart()
+		var batch: Array[CarryableItem] = cart.extract_matching_items(CarryableData.ItemKind.SEALED_PACKAGE)
+		if batch.is_empty():
+			EventBus.hud_toast_requested.emit("La zorra no tiene paquetes sellados para despachar.")
+			return
+		var total_earned: int = 0
+		for item in batch:
+			total_earned += ship_item_direct(item)
+		EventBus.hud_toast_requested.emit("+$%d ¡Lote de zorra despachado (%d cajas)!" % [total_earned, batch.size()])
+		return
+
 	if not player.has_method("get_held_item"):
 		return
 	var held: CarryableItem = player.get_held_item()
@@ -31,31 +60,48 @@ func interact(player: Node) -> void:
 	if held.item_data.kind != CarryableData.ItemKind.SEALED_PACKAGE:
 		EventBus.hud_toast_requested.emit("Eso todavía no está sellado para envío.")
 		return
-	var data: CarryableData = held.item_data
-	var was_backlog: bool = held.is_backlog_order
-	var item_zone: StringName = held.zone_id
-	player.consume_held_item()
-	_ship_package(data, was_backlog, item_zone)
+	var earned: int = ship_item_direct(held, false)
+	player.release_held_item_without_drop()
+	var tag: String = " [Pendiente]" if held.is_backlog_order else ""
+	EventBus.hud_toast_requested.emit("+$%d Envío despachado%s" % [earned, tag])
+
+
+func ship_item_direct(item: CarryableItem, silent_toast: bool = true) -> int:
+	if item == null or not is_instance_valid(item) or item.item_data == null:
+		return 0
+	var data: CarryableData = item.item_data
+	var was_backlog: bool = item.is_backlog_order
+	var item_zone: StringName = item.zone_id if item.zone_id != &"" else zone_id
+	var base_payout: int = _calc_base_for_dock(item)
+	item.queue_free()
+
+	var earned: int = EconomyManager.add_money(base_payout, true)
+	EventBus.package_shipped.emit(earned, was_backlog, item_zone)
+	if not silent_toast:
+		var bonus_tag: String = " [EXPRESS x%.1f]" % express_bonus_multiplier if (only_express and data.zone_tag == CarryableData.ZoneTag.EXPRESS) else ""
+		EventBus.hud_toast_requested.emit("+$%d Despachado%s" % [earned, bonus_tag])
+	return earned
 
 
 func _on_body_entered(body: Node3D) -> void:
 	if not (body is CarryableItem):
 		return
 	var item: CarryableItem = body
-	if item.is_carried or item.item_data == null:
+	if item.is_carried or item.is_on_cart or item.claimed_by_agv != null or item.item_data == null:
 		return
 	if item.item_data.kind != CarryableData.ItemKind.SEALED_PACKAGE:
 		return
-	var data: CarryableData = item.item_data
-	var was_backlog: bool = item.is_backlog_order
-	var item_zone: StringName = item.zone_id
-	item.queue_free()
-	_ship_package(data, was_backlog, item_zone)
+	ship_item_direct(item, false)
 
 
-func _ship_package(data: CarryableData, was_backlog: bool, item_zone: StringName) -> void:
-	var earned: int = EconomyManager.add_money(data.payout, true)
-	var target_zone: StringName = item_zone if item_zone != &"" else zone_id
-	EventBus.package_shipped.emit(earned, was_backlog, target_zone)
-	var tag: String = " [Pendiente]" if was_backlog else ""
-	EventBus.hud_toast_requested.emit("+$%d Envío despachado%s" % [earned, tag])
+func _calc_base_for_dock(item: CarryableItem) -> int:
+	var val: float = float(item.get_effective_payout())
+	if item.item_data != null and item.item_data.zone_tag == CarryableData.ZoneTag.EXPRESS:
+		val *= express_bonus_multiplier
+	elif only_express:
+		val *= 0.9
+	return int(round(val))
+
+
+func _calc_preview_payout(item: CarryableItem) -> int:
+	return int(round(float(_calc_base_for_dock(item)) * EconomyManager.payout_multiplier))

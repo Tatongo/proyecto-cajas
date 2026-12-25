@@ -1,0 +1,44 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/automation/auto_scanner.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/auto_scanner.glb" id="2_mesh"]
+[ext_resource type="Material" path="res://assets/materials/mat_laser_red.tres" id="3_laser"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_laser"]
+material = ExtResource("3_laser")
+size = Vector2(1.06, 0.96)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_scan"]
+size = Vector3(1.12, 1.1, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_led"]
+resource_local_to_scene = true
+albedo_color = Color(0.95, 0.25, 0.2, 1)
+emission_enabled = true
+emission = Color(0.95, 0.25, 0.2, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_led"]
+size = Vector3(0.42, 0.1, 0.42)
+
+[node name="AutoScanner" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Model" parent="." instance=ExtResource("2_mesh")]
+
+[node name="LaserPlane" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+mesh = SubResource("QuadMesh_laser")
+
+[node name="StatusLED" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
+material_override = SubResource("StandardMaterial3D_led")
+mesh = SubResource("BoxMesh_led")
+
+[node name="ScanArea" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 4
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ScanArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+shape = SubResource("BoxShape3D_scan")

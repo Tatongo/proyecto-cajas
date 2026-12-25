@@ -42,6 +42,13 @@ func get_save_dict() -> Dictionary:
 	}
 
 
+func reset_progress() -> void:
+	money = 0
+	total_earned = 0
+	payout_multiplier = 1.0
+	EventBus.money_changed.emit(money, 0)
+
+
 func load_save_dict(data: Dictionary) -> void:
 	money = int(data.get("money", 0))
 	total_earned = int(data.get("total_earned", 0))

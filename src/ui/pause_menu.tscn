@@ -1,0 +1,105 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/ui/pause_menu.gd" id="1_script"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+layer = 10
+process_mode = 3
+script = ExtResource("1_script")
+
+[node name="Overlay" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.06, 0.08, 0.12, 0.72)
+
+[node name="Center" type="CenterContainer" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="Overlay/Center"]
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Overlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 22
+
+[node name="VBox" type="VBoxContainer" parent="Overlay/Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Overlay/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "PROYECTO CAJAS — GESTIÓN"
+horizontal_alignment = 1
+
+[node name="StatsLabel" type="Label" parent="Overlay/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Dinero: $0"
+horizontal_alignment = 1
+
+[node name="VolumeRow" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="VolumeTitle" type="Label" parent="Overlay/Center/Panel/Margin/VBox/VolumeRow"]
+layout_mode = 2
+text = "Volumen SFX"
+
+[node name="VolumeSlider" type="HSlider" parent="Overlay/Center/Panel/Margin/VBox/VolumeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 5.0
+value = 75.0
+
+[node name="VolumeValue" type="Label" parent="Overlay/Center/Panel/Margin/VBox/VolumeRow"]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+text = "75%"
+horizontal_alignment = 2
+
+[node name="Buttons" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ResumeBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Continuar"
+
+[node name="SaveBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+text = "Guardar Partida"
+
+[node name="LoadBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+text = "Cargar Partida"
+
+[node name="ResetBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+text = "Nueva Partida (Reiniciar)"
+
+[node name="QuitBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+text = "Guardar y Salir"
+
+[node name="Legend" type="Label" parent="Overlay/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "WASD Mover | Shift Correr | E Interactuar | G/Click Der. Soltar | F Sellar/Sacar | Esc/Tab Menú"
+horizontal_alignment = 1

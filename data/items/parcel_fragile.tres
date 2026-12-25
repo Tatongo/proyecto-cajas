@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CarryableData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/carryable_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"parcel_fragile"
+display_name = "Paquete FRÁGIL"
+kind = 2
+size_tier = 1
+zone_tag = 4
+weight_kg = 6.5
+pickup_time = 0.2
+speed_multiplier = 0.88
+allow_sprint = true
+allow_jump = true
+payout = 110
+is_fragile = true
+mesh_size = Vector3(0.54, 0.42, 0.5)
+box_color = Color(0.8, 0.65, 0.45, 1)
+label_color = Color(0.1, 0.54, 0.6, 1)

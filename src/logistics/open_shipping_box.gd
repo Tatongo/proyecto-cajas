@@ -47,6 +47,7 @@ func interact(player: Node) -> void:
 		stored_count += 1
 		_spawn_preview_cube(product_color)
 		_update_visuals()
+		AudioManager.play_sfx(&"pack_item", -4.0, 0.05)
 		EventBus.hud_toast_requested.emit("Producto guardado (%d/%d)" % [stored_count, capacity])
 		return
 
@@ -85,6 +86,7 @@ func seal_box() -> void:
 
 	_sealed_cooldown = true
 	_update_visuals()
+	EventBus.box_sealed.emit()
 	EventBus.hud_toast_requested.emit("¡Caja sellada! Lista para despacho.")
 	await get_tree().create_timer(0.8).timeout
 	_sealed_cooldown = false

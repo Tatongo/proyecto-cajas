@@ -18,6 +18,7 @@ EventBus="*res://src/autoload/event_bus.gd"
 EconomyManager="*res://src/autoload/economy_manager.gd"
 ProgressionManager="*res://src/autoload/progression_manager.gd"
 SaveManager="*res://src/autoload/save_manager.gd"
+AudioManager="*res://src/autoload/audio_manager.gd"
 
 [display]
 

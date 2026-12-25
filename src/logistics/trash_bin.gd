@@ -1,6 +1,6 @@
 class_name TrashBin
 extends StaticBody3D
-## Industrial green dumpster accepting TRASH via [E] interact or physical drop.
+## Industrial green dumpster accepting TRASH via [E], physical drop, or HandTruck batch.
 
 @export var zone_id: StringName = &"zone_01"
 
@@ -12,6 +12,16 @@ func _ready() -> void:
 
 
 func get_interaction_prompt(player: Node) -> String:
+	if player.has_method("is_pushing_cart") and player.is_pushing_cart():
+		var cart: HandTruck = player.get_pushed_cart()
+		var cnt: int = 0
+		for it in cart.carried_items:
+			if is_instance_valid(it) and it.item_data != null and it.item_data.kind == CarryableData.ItemKind.TRASH:
+				cnt += 1
+		if cnt > 0:
+			return "[E] Vaciar basura de la zorra (%d ítems)" % cnt
+		return "Contenedor de basura"
+
 	if not player.has_method("get_held_item"):
 		return "Contenedor de basura"
 	var held: CarryableItem = player.get_held_item()
@@ -23,6 +33,19 @@ func get_interaction_prompt(player: Node) -> String:
 
 
 func interact(player: Node) -> void:
+	if player.has_method("is_pushing_cart") and player.is_pushing_cart():
+		var cart: HandTruck = player.get_pushed_cart()
+		var batch: Array[CarryableItem] = cart.extract_matching_items(CarryableData.ItemKind.TRASH)
+		if batch.is_empty():
+			EventBus.hud_toast_requested.emit("La zorra no tiene basura para tirar.")
+			return
+		for item in batch:
+			var d: CarryableData = item.item_data
+			var z: StringName = item.zone_id
+			item.queue_free()
+			_award_trash(d, z)
+		return
+
 	if not player.has_method("get_held_item"):
 		return
 	var held: CarryableItem = player.get_held_item()
@@ -42,7 +65,7 @@ func _on_drop_body_entered(body: Node3D) -> void:
 	if not (body is CarryableItem):
 		return
 	var item: CarryableItem = body
-	if item.is_carried or item.item_data == null:
+	if item.is_carried or item.is_on_cart or item.item_data == null:
 		return
 	if item.item_data.kind != CarryableData.ItemKind.TRASH:
 		return

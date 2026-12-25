@@ -1,7 +1,7 @@
 class_name CarryableItem
 extends RigidBody3D
-## Reusable physical item (trash, loose product, sealed parcel, or heavy crate).
-## Configures GLB stylized low-poly meshes, PBR materials, collision, and labels from CarryableData.
+## Reusable physical item (trash, loose product, sealed parcel, express, fragile, or heavy crate).
+## Configures GLB stylized low-poly meshes, PBR materials, collision, scan bonus, and labels from CarryableData.
 
 const GLB_CRATE_HEAVY: PackedScene = preload("res://assets/models/crate_heavy.glb")
 const GLB_CARDBOARD_BOX: PackedScene = preload("res://assets/models/cardboard_box_closed.glb")
@@ -9,6 +9,8 @@ const GLB_TRASH_FLAT: PackedScene = preload("res://assets/models/trash_flat_card
 const GLB_TRASH_CRUMPLED: PackedScene = preload("res://assets/models/trash_crumpled.glb")
 
 const MAT_CARDBOARD_PARCEL: Material = preload("res://assets/materials/mat_cardboard_parcel.tres")
+const MAT_EXPRESS_PARCEL: Material = preload("res://assets/materials/mat_express_parcel.tres")
+const MAT_FRAGILE_PARCEL: Material = preload("res://assets/materials/mat_fragile_parcel.tres")
 const MAT_WOOD_CRATE: Material = preload("res://assets/materials/mat_wood_crate.tres")
 const MAT_WOOD_PALLET: Material = preload("res://assets/materials/mat_wood_pallet.tres")
 const MAT_CARDBOARD_SCRAP: Material = preload("res://assets/materials/mat_cardboard_scrap.tres")
@@ -21,6 +23,10 @@ const MAT_PAPER_CRUMPLED: Material = preload("res://assets/materials/mat_paper_c
 @export var visual_variant: int = 0
 
 var is_carried: bool = false
+var is_scanned: bool = false
+var is_on_cart: bool = false
+var claimed_by_agv: Node = null
+var _fragile_warned: bool = false
 
 @onready var visual_root: Node3D = $VisualRoot
 @onready var fallback_mesh: MeshInstance3D = $MeshInstance3D
@@ -30,7 +36,7 @@ var is_carried: bool = false
 
 func _ready() -> void:
 	apply_item_data()
-	if not is_carried:
+	if not is_carried and not is_on_cart:
 		collision_layer = 4
 		collision_mask = 5
 
@@ -88,7 +94,6 @@ func _build_heavy_crate_visual() -> void:
 	_apply_material_to_tree(inst, MAT_WOOD_CRATE, 0)
 	_apply_material_to_tree(inst, MAT_WOOD_PALLET, 1)
 
-	# Shipping label sticker on front upper corner of the wooden crate
 	label_strip.visible = true
 	var tag_mesh := BoxMesh.new()
 	tag_mesh.size = Vector3(0.18, 0.12, 0.015)
@@ -104,9 +109,14 @@ func _build_parcel_visual() -> void:
 	var inst: Node3D = GLB_CARDBOARD_BOX.instantiate() as Node3D
 	inst.scale = item_data.mesh_size
 	visual_root.add_child(inst)
-	_apply_material_to_tree(inst, MAT_CARDBOARD_PARCEL, 0)
 
-	# Colored zone sticker on lower-right front so barcode label stays clear
+	var body_mat: Material = MAT_CARDBOARD_PARCEL
+	if item_data.zone_tag == CarryableData.ZoneTag.EXPRESS:
+		body_mat = MAT_EXPRESS_PARCEL
+	elif item_data.zone_tag == CarryableData.ZoneTag.FRAGILE:
+		body_mat = MAT_FRAGILE_PARCEL
+	_apply_material_to_tree(inst, body_mat, 0)
+
 	label_strip.visible = true
 	var sticker_mesh := BoxMesh.new()
 	sticker_mesh.size = Vector3(item_data.mesh_size.x * 0.24, item_data.mesh_size.y * 0.22, 0.012)
@@ -153,6 +163,28 @@ func _apply_material_to_tree(node: Node, mat: Material, surface_idx: int) -> voi
 		_apply_material_to_tree(child, mat, surface_idx)
 
 
+func mark_scanned() -> void:
+	if is_scanned:
+		return
+	is_scanned = true
+	if label_strip != null and label_strip.visible and label_strip.mesh is BoxMesh:
+		var mat := (label_strip.mesh as BoxMesh).material as StandardMaterial3D
+		if mat != null:
+			mat.albedo_color = Color(0.18, 0.88, 0.4, 1.0)
+			mat.emission_enabled = true
+			mat.emission = Color(0.18, 0.88, 0.4, 1.0)
+			mat.emission_energy_multiplier = 1.4
+
+
+func get_effective_payout() -> int:
+	if item_data == null:
+		return 0
+	var base: float = float(item_data.payout)
+	if is_scanned:
+		base *= 1.35
+	return int(round(base))
+
+
 func get_pickup_duration(_player: Node) -> float:
 	if item_data == null:
 		return 0.0
@@ -162,22 +194,40 @@ func get_pickup_duration(_player: Node) -> float:
 func get_interaction_prompt(player: Node) -> String:
 	if item_data == null:
 		return "[E] Levantar objeto"
+	if player.has_method("is_pushing_cart") and player.is_pushing_cart():
+		return "Soltá la zorra con [G] para agarrar cajas a mano"
 	if player.has_method("is_carrying_item") and player.is_carrying_item():
 		return "Manos ocupadas (soltá con [G] o Click der.)"
 	var weight_txt: String = "%.1f kg" % item_data.weight_kg if item_data.weight_kg < 5.0 else "%d kg" % int(round(item_data.weight_kg))
+	var scan_txt: String = " [ESCANEADO]" if is_scanned else ""
 	var duration: float = get_pickup_duration(player)
 	if duration > 0.05:
-		return "Mantené [E] Levantar %s (%s)" % [item_data.display_name, weight_txt]
-	return "[E] Levantar %s (%s)" % [item_data.display_name, weight_txt]
+		return "Mantené [E] Levantar %s (%s)%s" % [item_data.display_name, weight_txt, scan_txt]
+	return "[E] Levantar %s (%s)%s" % [item_data.display_name, weight_txt, scan_txt]
 
 
 func interact(player: Node) -> void:
+	if player.has_method("is_pushing_cart") and player.is_pushing_cart():
+		return
 	if player.has_method("try_pick_up_item"):
 		player.try_pick_up_item(self)
 
 
 func on_picked_up() -> void:
 	is_carried = true
+	is_on_cart = false
+	claimed_by_agv = null
+	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	freeze = true
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	collision_layer = 0
+	collision_mask = 0
+
+
+func on_placed_on_carrier() -> void:
+	is_carried = false
+	is_on_cart = true
 	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	freeze = true
 	linear_velocity = Vector3.ZERO
@@ -188,9 +238,13 @@ func on_picked_up() -> void:
 
 func on_dropped(drop_transform: Transform3D, throw_impulse: Vector3) -> void:
 	is_carried = false
+	is_on_cart = false
 	global_transform = drop_transform
 	collision_layer = 4
 	collision_mask = 5
 	freeze = false
 	linear_velocity = throw_impulse
 	angular_velocity = Vector3.ZERO
+	if item_data != null and item_data.is_fragile and throw_impulse.length() > 3.0 and not _fragile_warned:
+		_fragile_warned = true
+		EventBus.hud_toast_requested.emit("¡Cuidado! Paquete FRÁGIL, apoyalo suave.")

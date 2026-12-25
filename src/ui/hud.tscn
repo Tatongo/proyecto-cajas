@@ -21,13 +21,13 @@ mouse_filter = 2
 custom_minimum_size = Vector2(6, 6)
 layout_mode = 2
 mouse_filter = 2
-color = Color(1, 1, 1, 0.88)
+color = Color(1, 1, 1, 0.9)
 
 [node name="TopLeft" type="MarginContainer" parent="."]
-offset_left = 20.0
-offset_top = 18.0
-offset_right = 300.0
-offset_bottom = 128.0
+offset_left = 18.0
+offset_top = 16.0
+offset_right = 380.0
+offset_bottom = 175.0
 mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="TopLeft"]
@@ -43,7 +43,7 @@ theme_override_constants/margin_bottom = 8
 
 [node name="VBox" type="VBoxContainer" parent="TopLeft/Panel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 3
 
 [node name="MoneyLabel" type="Label" parent="TopLeft/Panel/Margin/VBox"]
 layout_mode = 2
@@ -52,27 +52,35 @@ theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 28
 text = "$ 0"
 
+[node name="StatsLabel" type="Label" parent="TopLeft/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "x1.00  |  AGV: 0  |  0% auto"
+
+[node name="ObjectiveLabel" type="Label" parent="TopLeft/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.62, 1)
+theme_override_font_sizes/font_size = 14
+text = "Rescatá el Galpón 1"
+
 [node name="TrashLabel" type="Label" parent="TopLeft/Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.75)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 16
-text = "Basura: 0/6"
+theme_override_font_sizes/font_size = 14
+text = "G1 Basura: 0/6"
 
 [node name="OrdersLabel" type="Label" parent="TopLeft/Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.75)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 16
-text = "Envíos pendientes: 0/4"
+theme_override_font_sizes/font_size = 14
+text = "G1 Pendientes: 0/4"
 
 [node name="TopCenter" type="CenterContainer" parent="."]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -320.0
+offset_left = -360.0
 offset_top = 24.0
-offset_right = 320.0
+offset_right = 360.0
 offset_bottom = 64.0
 mouse_filter = 2
 
@@ -89,9 +97,9 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -320.0
+offset_left = -360.0
 offset_top = 26.0
-offset_right = 320.0
+offset_right = 360.0
 offset_bottom = 66.0
 mouse_filter = 2
 
@@ -132,9 +140,9 @@ show_percentage = false
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 20.0
+offset_left = 18.0
 offset_top = -78.0
-offset_right = 500.0
+offset_right = 560.0
 offset_bottom = -20.0
 mouse_filter = 2
 
@@ -151,7 +159,7 @@ theme_override_constants/margin_bottom = 6
 
 [node name="HeldLabel" type="Label" parent="BottomLeft/HeldPanel/HeldMargin"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 text = "En mano: —"
 
 [node name="BottomRight" type="MarginContainer" parent="."]
@@ -160,10 +168,10 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -580.0
-offset_top = -52.0
-offset_right = -20.0
-offset_bottom = -18.0
+offset_left = -630.0
+offset_top = -48.0
+offset_right = -18.0
+offset_bottom = -16.0
 mouse_filter = 2
 
 [node name="ControlsHint" type="Label" parent="BottomRight"]
@@ -171,5 +179,5 @@ layout_mode = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 13
-text = "WASD Mover | E Interactuar | G/Click Der. Soltar | F Sellar | Esc Mouse"
+text = "WASD Mover | E Interactuar | G/Click Der. Soltar | F Sellar/Sacar | Esc/Tab Menú"
 horizontal_alignment = 2

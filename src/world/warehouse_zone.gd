@@ -23,9 +23,18 @@ func _ready() -> void:
 	EventBus.trash_disposed.connect(_on_trash_disposed)
 	EventBus.package_shipped.connect(_on_package_shipped)
 	EventBus.upgrade_purchased.connect(_on_upgrade_purchased)
+	EventBus.state_loaded.connect(_sync_loaded_state)
 	call_deferred("_emit_progress")
+	_sync_loaded_state()
+
+
+func _sync_loaded_state() -> void:
 	if ProgressionManager.has_upgrade(remodel_upgrade_id):
 		_apply_remodel()
+	if ProgressionManager.is_backlog_cleared(_zone_id):
+		_trash_done = _trash_total
+		_orders_done = _orders_total
+		_emit_progress()
 
 
 func _on_trash_disposed(_payout: int, target_zone: StringName) -> void:

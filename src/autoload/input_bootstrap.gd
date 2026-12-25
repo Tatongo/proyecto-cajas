@@ -10,6 +10,7 @@ func _enter_tree() -> void:
 	_ensure_key_action(&"sprint", [KEY_SHIFT])
 	_ensure_key_action(&"secondary_action", [KEY_F])
 	_ensure_key_action(&"pause_mouse", [KEY_ESCAPE])
+	_ensure_key_action(&"toggle_menu", [KEY_TAB])
 
 	_ensure_key_action(&"interact", [KEY_E])
 	_add_mouse_button(&"interact", MOUSE_BUTTON_LEFT)

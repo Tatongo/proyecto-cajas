@@ -1,10 +1,11 @@
 class_name PlayerController
 extends CharacterBody3D
-## First-person controller with weight-sensitive movement, bobbing, and tactile interaction.
+## First-person controller with weight-sensitive carrying, usable HandTruck pushing, and footsteps.
 
 signal prompt_changed(prompt_text: String)
 signal lift_state_changed(progress: float, label: String)
 signal held_item_updated(item_name: String, weight_kg: float, is_slow: bool)
+signal cart_state_changed(is_pushing: bool, count: int, cap: int)
 
 @export var walk_speed: float = 4.6
 @export var sprint_speed: float = 6.9
@@ -12,8 +13,10 @@ signal held_item_updated(item_name: String, weight_kg: float, is_slow: bool)
 @export var mouse_sensitivity: float = 0.0022
 @export var gravity_scale: float = 1.0
 
+var pushed_cart: HandTruck = null
 var _mouse_captured: bool = true
 var _bob_time: float = 0.0
+var _step_accum: float = 0.0
 var _base_camera_y: float = 0.0
 var _last_prompt: String = ""
 
@@ -33,8 +36,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"pause_mouse"):
-		_capture_mouse(false)
+	if get_tree().paused:
 		return
 
 	if not _mouse_captured and event is InputEventMouseButton and event.pressed:
@@ -47,12 +49,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		head.rotate_x(-motion.relative.y * mouse_sensitivity)
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-80.0), deg_to_rad(80.0))
 
-	if event.is_action_pressed(&"drop_item") and carry_component.has_item():
-		carry_component.drop_item(camera)
+	if event.is_action_pressed(&"drop_item"):
+		if is_pushing_cart():
+			stop_pushing_cart()
+		elif carry_component.has_item():
+			carry_component.drop_item(camera)
 
 
 func _physics_process(delta: float) -> void:
 	_apply_movement(delta)
+	_update_pushed_cart(delta)
 	_update_interaction(delta)
 	_update_camera_feedback(delta)
 
@@ -62,7 +68,7 @@ func _apply_movement(delta: float) -> void:
 		var gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
 		velocity.y -= gravity * gravity_scale * delta
 
-	if Input.is_action_just_pressed(&"jump") and is_on_floor() and carry_component.can_jump():
+	if Input.is_action_just_pressed(&"jump") and is_on_floor() and carry_component.can_jump() and not is_pushing_cart():
 		velocity.y = jump_velocity
 
 	var input_dir: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
@@ -70,7 +76,8 @@ func _apply_movement(delta: float) -> void:
 
 	var is_sprinting: bool = Input.is_action_pressed(&"sprint") and carry_component.can_sprint()
 	var base_speed: float = sprint_speed if is_sprinting else walk_speed
-	var speed: float = base_speed * carry_component.get_speed_multiplier()
+	var speed_mult: float = 1.0 if is_pushing_cart() else carry_component.get_speed_multiplier()
+	var speed: float = base_speed * speed_mult
 
 	if direction != Vector3.ZERO:
 		velocity.x = direction.x * speed
@@ -81,6 +88,36 @@ func _apply_movement(delta: float) -> void:
 
 	move_and_slide()
 
+	var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
+	if is_on_floor() and horiz_speed > 0.6:
+		_step_accum += horiz_speed * delta
+		var step_dist: float = 1.9 if not is_sprinting else 2.2
+		if _step_accum >= step_dist:
+			_step_accum = 0.0
+			AudioManager.play_sfx(&"footstep", -16.0, 0.14)
+	else:
+		_step_accum = 0.0
+
+
+func _update_pushed_cart(delta: float) -> void:
+	if not is_pushing_cart():
+		return
+	var forward: Vector3 = -global_transform.basis.z.normalized()
+	var origin: Vector3 = global_position + Vector3(0.0, 0.55, 0.0)
+	var target_dist: float = 1.25
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + forward * (target_dist + 0.35), 1)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	var target_pos: Vector3 = global_position + forward * target_dist
+	if not hit.is_empty():
+		var hit_pos: Vector3 = hit["position"]
+		target_pos = Vector3(hit_pos.x, global_position.y, hit_pos.z) - forward * 0.42
+	target_pos.y = global_position.y
+
+	var alpha: float = clampf(14.0 * delta, 0.0, 1.0)
+	pushed_cart.global_position = pushed_cart.global_position.lerp(target_pos, alpha)
+	pushed_cart.global_rotation = Vector3(0.0, lerp_angle(pushed_cart.global_rotation.y, global_rotation.y, alpha), 0.0)
+	cart_state_changed.emit(true, pushed_cart.get_item_count(), pushed_cart.max_slots)
+
 
 func _update_interaction(delta: float) -> void:
 	var target: Node = interaction_ray.get_interactable()
@@ -88,12 +125,14 @@ func _update_interaction(delta: float) -> void:
 
 	if target != null and target.has_method("get_interaction_prompt"):
 		prompt = String(target.get_interaction_prompt(self))
+	elif is_pushing_cart():
+		prompt = "Empujando zorra (%d/%d) — [G] Estacionar" % [pushed_cart.get_item_count(), pushed_cart.max_slots]
 
 	if prompt != _last_prompt:
 		_last_prompt = prompt
 		prompt_changed.emit(prompt)
 
-	if not _mouse_captured:
+	if not _mouse_captured or get_tree().paused:
 		carry_component.cancel_lift()
 		return
 
@@ -101,7 +140,7 @@ func _update_interaction(delta: float) -> void:
 		if target.has_method("secondary_interact"):
 			target.secondary_interact(self)
 
-	if target is CarryableItem and not carry_component.has_item():
+	if target is CarryableItem and not carry_component.has_item() and not is_pushing_cart():
 		var item: CarryableItem = target
 		var lift_duration: float = item.get_pickup_duration(self)
 		if lift_duration > 0.05:
@@ -122,8 +161,9 @@ func _update_camera_feedback(delta: float) -> void:
 	var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
 	var target_y: float = _base_camera_y
 	if is_on_floor() and horiz_speed > 0.2:
-		var bob_freq: float = 9.5 if not carry_component.is_holding_heavy() else 6.0
-		var bob_amp: float = 0.032 if not carry_component.is_holding_heavy() else 0.048
+		var heavy: bool = carry_component.is_holding_heavy() and not is_pushing_cart()
+		var bob_freq: float = 9.5 if not heavy else 6.0
+		var bob_amp: float = 0.03 if not heavy else 0.048
 		_bob_time += delta * bob_freq
 		target_y += sin(_bob_time) * bob_amp
 	else:
@@ -141,8 +181,38 @@ func _capture_mouse(capture: bool) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if capture else Input.MOUSE_MODE_VISIBLE
 
 
+func set_mouse_captured(captured: bool) -> void:
+	_capture_mouse(captured)
+
+
 func is_carrying_item() -> bool:
 	return carry_component.has_item()
+
+
+func is_pushing_cart() -> bool:
+	return pushed_cart != null and is_instance_valid(pushed_cart)
+
+
+func get_pushed_cart() -> HandTruck:
+	return pushed_cart
+
+
+func start_pushing_cart(cart: HandTruck) -> void:
+	if cart == null or is_carrying_item() or is_pushing_cart():
+		return
+	pushed_cart = cart
+	pushed_cart.set_pushed_state(true)
+	AudioManager.play_sfx(&"pickup_light", -4.0, 0.04)
+	cart_state_changed.emit(true, pushed_cart.get_item_count(), pushed_cart.max_slots)
+
+
+func stop_pushing_cart() -> void:
+	if not is_pushing_cart():
+		return
+	pushed_cart.set_pushed_state(false)
+	pushed_cart = null
+	AudioManager.play_sfx(&"drop_box", -6.0, 0.05)
+	cart_state_changed.emit(false, 0, 3)
 
 
 func get_held_item() -> CarryableItem:
@@ -150,7 +220,18 @@ func get_held_item() -> CarryableItem:
 
 
 func try_pick_up_item(item: CarryableItem) -> bool:
+	if is_pushing_cart():
+		return false
 	return carry_component.pick_up(item)
+
+
+func release_held_item_without_drop() -> CarryableItem:
+	if not carry_component.has_item():
+		return null
+	var item: CarryableItem = carry_component.held_item
+	carry_component.held_item = null
+	carry_component.held_item_changed.emit(null)
+	return item
 
 
 func consume_held_item() -> CarryableItem:

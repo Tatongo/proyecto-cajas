@@ -1,9 +1,12 @@
 extends Node
-## JSON save/load persistence for economy and progression state.
-## Extensible to store placed automation machines and loose world items later.
+## JSON save/load persistence for economy, progression, and audio settings.
 
 const SAVE_PATH: String = "user://save_data.json"
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
+
+
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
 
 
 func save_game() -> Error:
@@ -11,6 +14,9 @@ func save_game() -> Error:
 		"version": SAVE_VERSION,
 		"economy": EconomyManager.get_save_dict(),
 		"progression": ProgressionManager.get_save_dict(),
+		"settings": {
+			"master_volume": AudioManager.get_master_volume_linear(),
+		},
 	}
 	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
@@ -40,6 +46,10 @@ func load_game() -> Error:
 	var dict: Dictionary = data
 	EconomyManager.load_save_dict(dict.get("economy", {}))
 	ProgressionManager.load_save_dict(dict.get("progression", {}))
+	var settings: Dictionary = dict.get("settings", {})
+	if settings.has("master_volume"):
+		AudioManager.set_master_volume_linear(float(settings["master_volume"]))
+	EventBus.state_loaded.emit()
 	return OK
 
 

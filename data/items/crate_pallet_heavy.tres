@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CarryableData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/carryable_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"crate_pallet_heavy"
+display_name = "Cajón pallet pesado"
+kind = 2
+size_tier = 2
+zone_tag = 2
+weight_kg = 32.0
+pickup_time = 0.95
+speed_multiplier = 0.46
+allow_sprint = false
+allow_jump = false
+payout = 150
+is_fragile = false
+mesh_size = Vector3(0.92, 0.78, 0.92)
+box_color = Color(0.6, 0.42, 0.24, 1)
+label_color = Color(0.9, 0.68, 0.14, 1)

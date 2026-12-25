@@ -33,10 +33,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
 mesh = SubResource("BoxMesh_pad")
 
 [node name="Label3D" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
 billboard = 1
-pixel_size = 0.0045
+pixel_size = 0.0032
 text = "MEJORA\n$100"
-font_size = 46
-outline_size = 6
+font_size = 40
+outline_size = 5
 outline_modulate = Color(0.08, 0.1, 0.12, 0.95)

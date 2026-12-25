@@ -15,22 +15,28 @@
 - [x] Portón enrollable (`ShutterGate` — `SECTOR B`) con animación y desbloqueo de zona.
 - [x] HUD mínimo con dinero, checklist de rescate, ítem en mano, barra de esfuerzo y toasts.
 
-## Fase 2 — Remodelación Profunda y Primera Automatización
-- [ ] Reemplazar bloques prototipo del Galpón 1 por mallas low-poly modulares (`.glb`).
-- [ ] Colocar y encadenar `ConveyorBelt` (base ya creada en `src/automation/`).
-- [ ] Agregar `AutoScanner` y `SorterDiverter` para separar automáticamente por zona/etiqueta.
-- [ ] Zorra / carro de mano físico (llevar varias cajas a la vez).
-- [ ] Integrar guardado/carga automático con `SaveManager` + menú de pausa.
-- [ ] Primer pase de SFX (pasos, cartón, golpe pesado, tacho, beep de escáner, portón).
+## Fase 2 — Remodelación Profunda y Primera Automatización ✅
+- [x] Assets PBR y modelos low-poly modulares (`.glb`) para el Galpón 1, máquinas, camiones y exterior.
+- [x] `ConveyorBelt` motorizada con scroll de textura y centrado automático de cajas.
+- [x] `AutoScanner` láser (+35% de pago y LED verde) y `SorterDiverter` para separar envíos `EXPRESS`.
+- [x] `HandTruck` (zorra física de 3 cajas): apilar/descargar (`F`), empujar (`E`), estacionar (`G`) y despacho/descarte en lote.
+- [x] Guardado/carga JSON (`SaveManager` v2 con volumen) + menú de gestión (`PauseMenu` en `Esc`/`Tab`).
+- [x] Audio procedural (`AudioManager` + 12 efectos `.wav`: pasos, cajas, tacho, embalaje, sellado, escáner, cobro, mejoras, portón, bocina).
 
-## Fase 3 — Nave Central (Sector B) y Robots
-- [ ] Escena completa de `zone_02_main_hall.tscn` (también sucia/abandonada al abrir el portón).
-- [ ] Nuevos tipos de paquetes: *Express* (tiempo límite), *Frágiles* y *Pallets*.
-- [ ] Robots autónomos AGV (`NavigationAgent3D`) y múltiples muelles de carga.
-- [ ] Cintas transportadoras elevadas conectando Galpón 1 ↔ Nave Central.
+## Fase 3 — Nave Central (Sector B) y Robots ✅
+- [x] Escena completa de `zone_02_main_hall.tscn` (20m × 22m, sucia/abandonada al abrir el portón: 8 basuras y 6 envíos atrasados).
+- [x] Nuevos tipos de paquetes: `Express` (`parcel_express.tres`), `Frágil` (`parcel_fragile.tres`) y `Pallet Pesado` (`crate_pallet_heavy.tres`).
+- [x] Robots autónomos `AGVRobot` (`AGV-01` en G1, `AGV-02/03` en Sector B, `AGV-04/05` en Parque Industrial) y múltiples muelles de despacho (incluyendo `EXPRESS x1.5`).
+- [x] Remodelación propia del Sector B y portón enrollable `PARQUE EXTERIOR`.
 
-## Fase 4 — Parque Industrial y Pulido Final
-- [ ] Patio exterior conectando 3–4 depósitos especializados + camiones en movimiento.
-- [ ] Pasarela / torre de control elevada para admirar todo automatizado.
-- [ ] Optimización de luces (`LightmapGI`), LODs y audio ambiente industrial limpio.
-- [ ] Exportación de build de prueba en Windows/Linux.
+## Fase 4 — Parque Industrial y Mirador ✅
+- [x] Patio exterior asfaltado (`zone_03_industrial_park.tscn`) conectando `Nave Express` y `Centro Robótico` + 2 `DeliveryTruck` animados con bonus por lote.
+- [x] Embellecimiento del parque (8 árboles en canteros, cartel monumental y alumbrado público).
+- [x] Torre de Control / Mirador elevada con rampa caminable y terminal de estadísticas (`ParkTerminal`).
+- [x] Verificación integral automatizada (28/28 checks) y 6 capturas Forward+ en Godot 4.8 Vulkan.
+
+## Próximos pasos opcionales (Post-1.0)
+- [ ] Cintas transportadoras elevadas conectando físicamente Galpón 1 ↔ Sector B ↔ Parque.
+- [ ] Navegación `NavigationAgent3D` con evitación dinámica entre AGVs y paredes.
+- [ ] Audio ambiente industrial sutil, `LightmapGI` horneado y LODs para parques más grandes.
+- [ ] Exportación de ejecutables para Windows/Linux.

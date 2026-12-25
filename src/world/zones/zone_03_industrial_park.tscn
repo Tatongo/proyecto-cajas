@@ -1,0 +1,602 @@
+[gd_scene load_steps=62 format=3]
+
+[ext_resource type="Script" path="res://src/world/warehouse_zone.gd" id="1_zone"]
+[ext_resource type="Resource" path="res://data/zones/zone_03_industrial_park.tres" id="2_zdata"]
+[ext_resource type="Material" path="res://assets/materials/mat_asphalt.tres" id="3_asphalt"]
+[ext_resource type="Material" path="res://assets/materials/mat_wall_warehouse.tres" id="4_wall"]
+[ext_resource type="Material" path="res://assets/materials/mat_rack_blue.tres" id="5_blue"]
+[ext_resource type="Material" path="res://assets/materials/mat_rack_orange.tres" id="6_orange"]
+[ext_resource type="Material" path="res://assets/materials/mat_roof_panel.tres" id="7_roof"]
+[ext_resource type="Material" path="res://assets/materials/mat_truss_steel.tres" id="8_truss"]
+[ext_resource type="Material" path="res://assets/materials/mat_hazard_stripe.tres" id="9_haz"]
+[ext_resource type="Material" path="res://assets/materials/mat_grass_planter.tres" id="10_grass"]
+[ext_resource type="Material" path="res://assets/materials/mat_glass_railing.tres" id="11_glass"]
+[ext_resource type="Material" path="res://assets/materials/mat_hazard_yellow.tres" id="12_yel"]
+[ext_resource type="Material" path="res://assets/materials/mat_concrete_clean.tres" id="13_conc"]
+[ext_resource type="PackedScene" path="res://assets/models/lowpoly_tree.glb" id="14_tree"]
+[ext_resource type="PackedScene" path="res://assets/models/street_lamp.glb" id="15_slamp"]
+[ext_resource type="PackedScene" path="res://src/automation/delivery_truck.tscn" id="16_truck"]
+[ext_resource type="PackedScene" path="res://src/logistics/shipping_dock.tscn" id="17_dock"]
+[ext_resource type="PackedScene" path="res://src/automation/conveyor_belt.tscn" id="18_conv"]
+[ext_resource type="PackedScene" path="res://src/automation/auto_scanner.tscn" id="19_scan"]
+[ext_resource type="PackedScene" path="res://src/automation/agv_robot.tscn" id="20_agv"]
+[ext_resource type="Script" path="res://src/logistics/order_spawner.gd" id="21_spawner"]
+[ext_resource type="PackedScene" path="res://src/logistics/carryable_box.tscn" id="22_box"]
+[ext_resource type="PackedScene" path="res://src/world/build_pad.tscn" id="23_pad"]
+[ext_resource type="Script" path="res://src/world/upgrade_activator.gd" id="24_act"]
+[ext_resource type="Script" path="res://src/world/park_terminal.gd" id="25_term"]
+[ext_resource type="Resource" path="res://data/upgrades/park_beautify.tres" id="26_up_b"]
+[ext_resource type="Resource" path="res://data/upgrades/park_express_hub.tres" id="27_up_e"]
+[ext_resource type="Resource" path="res://data/upgrades/park_robotics_hub.tres" id="28_up_r"]
+[ext_resource type="Resource" path="res://data/items/parcel_express.tres" id="29_exp"]
+[ext_resource type="Resource" path="res://data/items/parcel_fragile.tres" id="30_frag"]
+[ext_resource type="Resource" path="res://data/items/crate_pallet_heavy.tres" id="31_phv"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(52, 0.2, 38)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground"]
+material = ExtResource("3_asphalt")
+size = Vector3(52, 0.2, 38)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fx"]
+size = Vector3(52, 2.2, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fx"]
+material = ExtResource("4_wall")
+size = Vector3(52, 2.2, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fz"]
+size = Vector3(0.35, 2.2, 38)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fz"]
+material = ExtResource("4_wall")
+size = Vector3(0.35, 2.2, 38)
+
+[sub_resource type="BoxMesh" id="BoxMesh_road"]
+material = ExtResource("12_yel")
+size = Vector3(0.22, 0.02, 28)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hub"]
+size = Vector3(11, 5.8, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hub"]
+material = ExtResource("4_wall")
+size = Vector3(11, 5.8, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hub_roof"]
+material = ExtResource("7_roof")
+size = Vector3(11.4, 0.3, 12.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fb"]
+material = ExtResource("5_blue")
+size = Vector3(11.2, 0.72, 12.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fo"]
+material = ExtResource("6_orange")
+size = Vector3(11.2, 0.72, 12.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hdoor"]
+material = ExtResource("8_truss")
+size = Vector3(0.2, 3.6, 3.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_planter"]
+material = ExtResource("13_conc")
+size = Vector3(2.8, 0.32, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_grass"]
+material = ExtResource("10_grass")
+size = Vector3(2.4, 0.36, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_acol"]
+material = ExtResource("5_blue")
+size = Vector3(0.45, 4.8, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_atop"]
+material = ExtResource("6_orange")
+size = Vector3(9.4, 0.9, 0.55)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_deck"]
+size = Vector3(10, 0.3, 5.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_deck"]
+material = ExtResource("13_conc")
+size = Vector3(10, 0.3, 5.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tcol"]
+material = ExtResource("8_truss")
+size = Vector3(0.32, 5.4, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_troof"]
+material = ExtResource("5_blue")
+size = Vector3(10.6, 0.25, 5.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tpost"]
+material = ExtResource("8_truss")
+size = Vector3(0.18, 2.9, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rgl"]
+material = ExtResource("11_glass")
+size = Vector3(9.8, 0.82, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rgls"]
+material = ExtResource("11_glass")
+size = Vector3(0.08, 0.82, 5.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rtop"]
+material = ExtResource("12_yel")
+size = Vector3(10.0, 0.1, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rtops"]
+material = ExtResource("12_yel")
+size = Vector3(0.12, 0.1, 5.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ramp"]
+size = Vector3(13.1590, 0.28, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ramp"]
+material = ExtResource("8_truss")
+size = Vector3(13.1590, 0.24, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_term"]
+size = Vector3(0.72, 0.95, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_term"]
+material = ExtResource("8_truss")
+size = Vector3(0.72, 0.95, 0.42)
+
+[node name="Zone03_IndustrialPark" type="Node3D"]
+script = ExtResource("1_zone")
+zone_data = ExtResource("2_zdata")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -48)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("BoxShape3D_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("BoxMesh_ground")
+
+[node name="FenceBack" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -67)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FenceBack"]
+shape = SubResource("BoxShape3D_fx")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="FenceBack"]
+mesh = SubResource("BoxMesh_fx")
+
+[node name="FenceLeft" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 1.1, -48)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FenceLeft"]
+shape = SubResource("BoxShape3D_fz")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="FenceLeft"]
+mesh = SubResource("BoxMesh_fz")
+
+[node name="FenceRight" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 1.1, -48)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FenceRight"]
+shape = SubResource("BoxShape3D_fz")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="FenceRight"]
+mesh = SubResource("BoxMesh_fz")
+
+[node name="RoadLineL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.015, -43)
+mesh = SubResource("BoxMesh_road")
+
+[node name="RoadLineR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.015, -43)
+mesh = SubResource("BoxMesh_road")
+
+[node name="StreetLamp1" parent="." instance=ExtResource("15_slamp")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -6.5, 0, -33)
+
+[node name="StreetLamp2" parent="." instance=ExtResource("15_slamp")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 6.5, 0, -33)
+
+[node name="StreetLamp3" parent="." instance=ExtResource("15_slamp")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -6.5, 0, -51)
+
+[node name="StreetLamp4" parent="." instance=ExtResource("15_slamp")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 6.5, 0, -51)
+
+[node name="StreetLamp5" parent="." instance=ExtResource("15_slamp")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -20, 0, -56)
+
+[node name="StreetLamp6" parent="." instance=ExtResource("15_slamp")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 20, 0, -56)
+
+[node name="Hub_Express" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -43)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hub_Express"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+shape = SubResource("BoxShape3D_hub")
+
+[node name="Body" type="MeshInstance3D" parent="Hub_Express"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+mesh = SubResource("BoxMesh_hub")
+
+[node name="Roof" type="MeshInstance3D" parent="Hub_Express"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.95, 0)
+mesh = SubResource("BoxMesh_hub_roof")
+
+[node name="Fascia" type="MeshInstance3D" parent="Hub_Express"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.35, 0)
+mesh = SubResource("BoxMesh_fb")
+
+[node name="Door" type="MeshInstance3D" parent="Hub_Express"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.8, 0)
+mesh = SubResource("BoxMesh_hdoor")
+
+[node name="Sign" type="Label3D" parent="Hub_Express"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 5.74, 5.35, 0)
+text = "NAVE EXPRESS"
+font_size = 56
+pixel_size = 0.0072
+modulate = Color(1, 0.99, 0.96, 1)
+outline_size = 10
+outline_modulate = Color(0.05, 0.08, 0.14, 1)
+
+[node name="Hub_Robotics" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -43)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hub_Robotics"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+shape = SubResource("BoxShape3D_hub")
+
+[node name="Body" type="MeshInstance3D" parent="Hub_Robotics"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+mesh = SubResource("BoxMesh_hub")
+
+[node name="Roof" type="MeshInstance3D" parent="Hub_Robotics"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.95, 0)
+mesh = SubResource("BoxMesh_hub_roof")
+
+[node name="Fascia" type="MeshInstance3D" parent="Hub_Robotics"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.35, 0)
+mesh = SubResource("BoxMesh_fo")
+
+[node name="Door" type="MeshInstance3D" parent="Hub_Robotics"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 1.8, 0)
+mesh = SubResource("BoxMesh_hdoor")
+
+[node name="Sign" type="Label3D" parent="Hub_Robotics"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -5.74, 5.35, 0)
+text = "CENTRO ROBÓTICO"
+font_size = 56
+pixel_size = 0.0072
+modulate = Color(1, 0.99, 0.96, 1)
+outline_size = 10
+outline_modulate = Color(0.05, 0.08, 0.14, 1)
+
+[node name="BuildPad_ParkBeautify" parent="." instance=ExtResource("23_pad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -34.5)
+upgrade_data = ExtResource("26_up_b")
+
+[node name="BuildPad_ParkExpress" parent="." instance=ExtResource("23_pad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0, -36.5)
+upgrade_data = ExtResource("27_up_e")
+
+[node name="BuildPad_ParkRobotics" parent="." instance=ExtResource("23_pad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, -36.5)
+upgrade_data = ExtResource("28_up_r")
+
+[node name="ParkBeautify_Group" type="Node3D" parent="."]
+script = ExtResource("24_act")
+required_upgrade_id = &"park_beautify"
+
+[node name="Planter1" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0.16, -34)
+mesh = SubResource("BoxMesh_planter")
+
+[node name="Grass1" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0.18, -34)
+mesh = SubResource("BoxMesh_grass")
+
+[node name="Tree1" parent="ParkBeautify_Group" instance=ExtResource("14_tree")]
+transform = Transform3D(0.75471, 0, 0.656059, 0, 1, 0, -0.656059, 0, 0.75471, -11.5, 0.32, -34)
+
+[node name="Planter2" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0.16, -34)
+mesh = SubResource("BoxMesh_planter")
+
+[node name="Grass2" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0.18, -34)
+mesh = SubResource("BoxMesh_grass")
+
+[node name="Tree2" parent="ParkBeautify_Group" instance=ExtResource("14_tree")]
+transform = Transform3D(0.139173, 0, 0.990268, 0, 1, 0, -0.990268, 0, 0.139173, 11.5, 0.32, -34)
+
+[node name="Planter3" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 0.16, -35)
+mesh = SubResource("BoxMesh_planter")
+
+[node name="Grass3" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 0.18, -35)
+mesh = SubResource("BoxMesh_grass")
+
+[node name="Tree3" parent="ParkBeautify_Group" instance=ExtResource("14_tree")]
+transform = Transform3D(-0.544639, 0, 0.838671, 0, 1, 0, -0.838671, 0, -0.544639, -20.5, 0.32, -35)
+
+[node name="Planter4" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0.16, -35)
+mesh = SubResource("BoxMesh_planter")
+
+[node name="Grass4" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0.18, -35)
+mesh = SubResource("BoxMesh_grass")
+
+[node name="Tree4" parent="ParkBeautify_Group" instance=ExtResource("14_tree")]
+transform = Transform3D(-0.961262, 0, 0.275637, 0, 1, 0, -0.275637, 0, -0.961262, 20.5, 0.32, -35)
+
+[node name="Planter5" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0.16, -52)
+mesh = SubResource("BoxMesh_planter")
+
+[node name="Grass5" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0.18, -52)
+mesh = SubResource("BoxMesh_grass")
+
+[node name="Tree5" parent="ParkBeautify_Group" instance=ExtResource("14_tree")]
+transform = Transform3D(-0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, -0.906308, -19.5, 0.32, -52)
+
+[node name="Planter6" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0.16, -52)
+mesh = SubResource("BoxMesh_planter")
+
+[node name="Grass6" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0.18, -52)
+mesh = SubResource("BoxMesh_grass")
+
+[node name="Tree6" parent="ParkBeautify_Group" instance=ExtResource("14_tree")]
+transform = Transform3D(-0.406737, 0, -0.913545, 0, 1, 0, 0.913545, 0, -0.406737, 19.5, 0.32, -52)
+
+[node name="Planter7" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.16, -54)
+mesh = SubResource("BoxMesh_planter")
+
+[node name="Grass7" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.18, -54)
+mesh = SubResource("BoxMesh_grass")
+
+[node name="Tree7" parent="ParkBeautify_Group" instance=ExtResource("14_tree")]
+transform = Transform3D(0.292372, 0, -0.956305, 0, 1, 0, 0.956305, 0, 0.292372, -8.5, 0.32, -54)
+
+[node name="Planter8" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.16, -54)
+mesh = SubResource("BoxMesh_planter")
+
+[node name="Grass8" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.18, -54)
+mesh = SubResource("BoxMesh_grass")
+
+[node name="Tree8" parent="ParkBeautify_Group" instance=ExtResource("14_tree")]
+transform = Transform3D(0.848048, 0, -0.529919, 0, 1, 0, 0.529919, 0, 0.848048, 8.5, 0.32, -54)
+
+[node name="ArchL" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 2.4, -32.2)
+mesh = SubResource("BoxMesh_acol")
+
+[node name="ArchR" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2.4, -32.2)
+mesh = SubResource("BoxMesh_acol")
+
+[node name="ArchTop" type="MeshInstance3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9, -32.2)
+mesh = SubResource("BoxMesh_atop")
+
+[node name="ArchSign" type="Label3D" parent="ParkBeautify_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9, -31.9)
+text = "PROYECTO CAJAS — PARQUE LOGÍSTICO"
+font_size = 52
+pixel_size = 0.007
+modulate = Color(1, 1, 1, 1)
+outline_size = 8
+outline_modulate = Color(0.16, 0.08, 0.02, 0.95)
+
+[node name="ParkExpress_Group" type="Node3D" parent="."]
+script = ExtResource("24_act")
+required_upgrade_id = &"park_express_hub"
+
+[node name="ExpItems" type="Node3D" parent="ParkExpress_Group"]
+
+[node name="OrderSpawner_Express" type="Node3D" parent="ParkExpress_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0.72, -43)
+script = ExtResource("21_spawner")
+zone_id = &"zone_03_express"
+spawn_interval = 4.2
+max_active_packages = 8
+package_scene = ExtResource("22_box")
+item_pool = Array[CarryableData]([ExtResource("29_exp")])
+spawn_container_path = NodePath("../ExpItems")
+required_upgrade_id = &"park_express_hub"
+
+[node name="ConvExp1" parent="ParkExpress_Group" instance=ExtResource("18_conv")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -7.8, 0, -43)
+
+[node name="ScanExp" parent="ParkExpress_Group" instance=ExtResource("19_scan")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -6.9, 0, -43)
+
+[node name="ConvExp2" parent="ParkExpress_Group" instance=ExtResource("18_conv")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -5.8, 0, -43)
+
+[node name="ShippingDock_ExpressHub" parent="ParkExpress_Group" instance=ExtResource("17_dock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 0, -43)
+zone_id = &"zone_03_express"
+dock_label = "MUELLE EXPRESS"
+express_bonus_multiplier = 1.5
+
+[node name="DeliveryTruck_Express" parent="ParkExpress_Group" instance=ExtResource("16_truck")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -4.6, 0, -49.2)
+zone_id = &"zone_03_express"
+truck_title = "EXPRESS"
+batch_size = 4
+batch_bonus = 180
+
+[node name="ParkRobotics_Group" type="Node3D" parent="."]
+script = ExtResource("24_act")
+required_upgrade_id = &"park_robotics_hub"
+
+[node name="RobItems" type="Node3D" parent="ParkRobotics_Group"]
+
+[node name="OrderSpawner_Robotics" type="Node3D" parent="ParkRobotics_Group"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0.55, -43)
+script = ExtResource("21_spawner")
+zone_id = &"zone_03_robotics"
+spawn_interval = 4.5
+max_active_packages = 8
+package_scene = ExtResource("22_box")
+item_pool = Array[CarryableData]([ExtResource("30_frag"), ExtResource("31_phv")])
+spawn_container_path = NodePath("../RobItems")
+required_upgrade_id = &"park_robotics_hub"
+
+[node name="ShippingDock_RoboticsHub" parent="ParkRobotics_Group" instance=ExtResource("17_dock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, -43)
+zone_id = &"zone_03_robotics"
+dock_label = "MUELLE ROBÓTICO"
+
+[node name="AGV_04" parent="ParkRobotics_Group" instance=ExtResource("20_agv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, -40.8)
+robot_label = "AGV-04"
+zone_id = &"zone_03_robotics"
+target_dock_path = NodePath("../ShippingDock_RoboticsHub")
+items_root_path = NodePath("../RobItems")
+
+[node name="AGV_05" parent="ParkRobotics_Group" instance=ExtResource("20_agv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, -45.2)
+robot_label = "AGV-05"
+zone_id = &"zone_03_robotics"
+target_dock_path = NodePath("../ShippingDock_RoboticsHub")
+items_root_path = NodePath("../RobItems")
+
+[node name="DeliveryTruck_Heavy" parent="ParkRobotics_Group" instance=ExtResource("16_truck")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 4.6, 0, -49.2)
+zone_id = &"zone_03_robotics"
+truck_title = "CARGA"
+batch_size = 4
+batch_bonus = 250
+
+[node name="OverlookTower" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -57.5)
+
+[node name="Deck" type="StaticBody3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.25, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="OverlookTower/Deck"]
+shape = SubResource("BoxShape3D_deck")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="OverlookTower/Deck"]
+mesh = SubResource("BoxMesh_deck")
+
+[node name="ColFL" type="MeshInstance3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 2.7, 2.3)
+mesh = SubResource("BoxMesh_tcol")
+
+[node name="RPostFL" type="MeshInstance3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 6.85, 2.3)
+mesh = SubResource("BoxMesh_tpost")
+
+[node name="ColFR" type="MeshInstance3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 2.7, 2.3)
+mesh = SubResource("BoxMesh_tcol")
+
+[node name="RPostFR" type="MeshInstance3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 6.85, 2.3)
+mesh = SubResource("BoxMesh_tpost")
+
+[node name="ColBL" type="MeshInstance3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 2.7, -2.3)
+mesh = SubResource("BoxMesh_tcol")
+
+[node name="RPostBL" type="MeshInstance3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 6.85, -2.3)
+mesh = SubResource("BoxMesh_tpost")
+
+[node name="ColBR" type="MeshInstance3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 2.7, -2.3)
+mesh = SubResource("BoxMesh_tcol")
+
+[node name="RPostBR" type="MeshInstance3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 6.85, -2.3)
+mesh = SubResource("BoxMesh_tpost")
+
+[node name="Canopy" type="MeshInstance3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.35, 0)
+mesh = SubResource("BoxMesh_troof")
+
+[node name="GlassFront" type="MeshInstance3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.82, 2.55)
+mesh = SubResource("BoxMesh_rgl")
+
+[node name="GlassBack" type="MeshInstance3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.82, -2.55)
+mesh = SubResource("BoxMesh_rgl")
+
+[node name="GlassRight" type="MeshInstance3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, 5.82, 0)
+mesh = SubResource("BoxMesh_rgls")
+
+[node name="RailFront" type="MeshInstance3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.26, 2.55)
+mesh = SubResource("BoxMesh_rtop")
+
+[node name="RailBack" type="MeshInstance3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.26, -2.55)
+mesh = SubResource("BoxMesh_rtop")
+
+[node name="RailRight" type="MeshInstance3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, 6.26, 0)
+mesh = SubResource("BoxMesh_rtops")
+
+[node name="Ramp" type="StaticBody3D" parent="OverlookTower"]
+transform = Transform3D(0.911922, -0.410365, 0, 0.410365, 0.911922, 0, 0, 0, 1, -11, 2.62, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="OverlookTower/Ramp"]
+shape = SubResource("BoxShape3D_ramp")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="OverlookTower/Ramp"]
+mesh = SubResource("BoxMesh_ramp")
+
+[node name="ParkTerminal" type="StaticBody3D" parent="OverlookTower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 5.875, 1.85)
+collision_layer = 5
+collision_mask = 0
+script = ExtResource("25_term")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="OverlookTower/ParkTerminal"]
+shape = SubResource("BoxShape3D_term")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="OverlookTower/ParkTerminal"]
+mesh = SubResource("BoxMesh_term")
+
+[node name="Label3D" type="Label3D" parent="OverlookTower/ParkTerminal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+billboard = 1
+pixel_size = 0.0028
+text = "TORRE DE CONTROL"
+font_size = 34
+modulate = Color(0.85, 0.96, 1, 1)
+outline_size = 5
+outline_modulate = Color(0.06, 0.1, 0.14, 0.95)
