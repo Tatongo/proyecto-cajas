@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## Management/Pause overlay opened with Esc or Tab showing v0.7.1 stats, campaign mode switch, 9-zone map button, volume, and Save/Load v4.
+## Management/Pause overlay opened with Esc or Tab showing v0.8.0 stats, Co-op ENet lobby, mode toggle, map, volume, and Save/Load v4.
 
 signal menu_closed
 
@@ -9,6 +9,12 @@ var _minimap: MinimapOverlay = null
 
 @onready var overlay: ColorRect = $Overlay
 @onready var stats_label: Label = $Overlay/Center/Panel/Margin/VBox/StatsLabel
+@onready var coop_status: Label = $Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox/CoopStatus
+@onready var name_edit: LineEdit = $Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox/CoopInputs/NameEdit
+@onready var ip_edit: LineEdit = $Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox/CoopInputs/IpEdit
+@onready var btn_host: Button = $Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox/CoopBtns/HostBtn
+@onready var btn_join: Button = $Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox/CoopBtns/JoinBtn
+@onready var btn_disconnect: Button = $Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox/CoopBtns/DisconnectBtn
 @onready var volume_slider: HSlider = $Overlay/Center/Panel/Margin/VBox/VolumeRow/VolumeSlider
 @onready var volume_value: Label = $Overlay/Center/Panel/Margin/VBox/VolumeRow/VolumeValue
 @onready var btn_resume: Button = $Overlay/Center/Panel/Margin/VBox/Buttons/ResumeBtn
@@ -27,6 +33,9 @@ func _ready() -> void:
 	_update_volume_label(volume_slider.value)
 
 	volume_slider.value_changed.connect(_on_volume_changed)
+	btn_host.pressed.connect(_on_host_pressed)
+	btn_join.pressed.connect(_on_join_pressed)
+	btn_disconnect.pressed.connect(_on_disconnect_pressed)
 	btn_resume.pressed.connect(close_menu)
 	btn_map.pressed.connect(_on_map_pressed)
 	btn_mode.pressed.connect(_on_mode_pressed)
@@ -34,6 +43,8 @@ func _ready() -> void:
 	btn_load.pressed.connect(_on_load_pressed)
 	btn_reset.pressed.connect(_on_reset_pressed)
 	btn_quit.pressed.connect(_on_quit_pressed)
+	NetworkManager.session_changed.connect(_refresh_coop_ui)
+	_refresh_coop_ui()
 
 
 func bind_player(player: PlayerController) -> void:
@@ -57,8 +68,10 @@ func _input(event: InputEvent) -> void:
 
 func open_menu() -> void:
 	_refresh_stats()
+	_refresh_coop_ui()
 	overlay.visible = true
-	get_tree().paused = true
+	if not NetworkManager.is_online:
+		get_tree().paused = true
 	if _player != null:
 		_player.set_mouse_captured(false)
 	else:
@@ -67,12 +80,25 @@ func open_menu() -> void:
 
 func close_menu() -> void:
 	overlay.visible = false
-	get_tree().paused = false
+	if not NetworkManager.is_online:
+		get_tree().paused = false
 	if _player != null:
 		_player.set_mouse_captured(true)
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	menu_closed.emit()
+
+
+func _refresh_coop_ui() -> void:
+	if coop_status == null:
+		return
+	coop_status.text = "Estado Co-op: %s" % NetworkManager.status_text
+	var online: bool = NetworkManager.is_online
+	btn_host.disabled = online
+	btn_join.disabled = online
+	btn_disconnect.disabled = not online
+	btn_mode.disabled = online
+	btn_reset.disabled = online
 
 
 func _refresh_stats() -> void:
@@ -107,6 +133,23 @@ func _refresh_stats() -> void:
 		int(st.get("manual_scans", 0)),
 		int(st.get("boxes_thrown", 0)),
 	]
+
+
+func _on_host_pressed() -> void:
+	get_tree().paused = false
+	NetworkManager.host_game(NetworkManager.DEFAULT_PORT, name_edit.text)
+	_refresh_coop_ui()
+
+
+func _on_join_pressed() -> void:
+	get_tree().paused = false
+	NetworkManager.join_game(ip_edit.text, NetworkManager.DEFAULT_PORT, name_edit.text)
+	_refresh_coop_ui()
+
+
+func _on_disconnect_pressed() -> void:
+	NetworkManager.disconnect_session()
+	_refresh_coop_ui()
 
 
 func _on_map_pressed() -> void:
@@ -171,4 +214,5 @@ func _on_reset_pressed() -> void:
 
 func _on_quit_pressed() -> void:
 	SaveManager.save_game()
+	NetworkManager.disconnect_session()
 	get_tree().quit()

@@ -17,6 +17,13 @@ func _ready() -> void:
 
 
 func get_interaction_prompt(player: Node) -> String:
+	if player.has_method("is_driving_forklift") and player.is_driving_forklift():
+		var fl: Forklift = player.get_driven_forklift()
+		var cnt: int = fl.get_item_count()
+		if cnt > 0:
+			return "[E] Despachar lote del autoelevador (%d cargas)" % cnt
+		return "%s — Cargá pallets/maquinaria en la horquilla" % dock_label
+
 	if player.has_method("is_pushing_cart") and player.is_pushing_cart():
 		var cart: HandTruck = player.get_pushed_cart()
 		var cnt: int = 0
@@ -39,6 +46,17 @@ func get_interaction_prompt(player: Node) -> String:
 
 
 func interact(player: Node) -> void:
+	if player.has_method("is_driving_forklift") and player.is_driving_forklift():
+		var fl: Forklift = player.get_driven_forklift()
+		var batch: Array[CarryableItem] = fl.extract_matching_items(CarryableData.ItemKind.SEALED_PACKAGE)
+		if batch.is_empty():
+			return
+		var total_earned: int = 0
+		for item in batch:
+			total_earned += ship_item_direct(item)
+		EventBus.hud_toast_requested.emit("+$%d ¡Autoelevador despachó %d cargas!" % [total_earned, batch.size()])
+		return
+
 	if player.has_method("is_pushing_cart") and player.is_pushing_cart():
 		var cart: HandTruck = player.get_pushed_cart()
 		var batch: Array[CarryableItem] = cart.extract_matching_items(CarryableData.ItemKind.SEALED_PACKAGE)

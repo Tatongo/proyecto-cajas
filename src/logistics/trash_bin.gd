@@ -33,6 +33,17 @@ func get_interaction_prompt(player: Node) -> String:
 
 
 func interact(player: Node) -> void:
+	if player.has_method("is_driving_forklift") and player.is_driving_forklift():
+		var fl: Forklift = player.get_driven_forklift()
+		var batch: Array[CarryableItem] = fl.extract_matching_items(CarryableData.ItemKind.TRASH)
+		for item in batch:
+			var d: CarryableData = item.item_data
+			var z: StringName = item.zone_id
+			item.notify_consumed()
+			item.queue_free()
+			_award_trash(d, z)
+		return
+
 	if player.has_method("is_pushing_cart") and player.is_pushing_cart():
 		var cart: HandTruck = player.get_pushed_cart()
 		var batch: Array[CarryableItem] = cart.extract_matching_items(CarryableData.ItemKind.TRASH)

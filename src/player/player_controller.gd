@@ -8,6 +8,7 @@ signal lift_state_changed(progress: float, label: String)
 signal throw_charge_changed(progress: float, label: String)
 signal held_item_updated(item_name: String, weight_kg: float, is_slow: bool)
 signal cart_state_changed(is_pushing: bool, count: int, cap: int)
+signal vehicle_state_changed(is_driving: bool, count: int, cap: int)
 
 @export var peer_id: int = 1
 @export var walk_speed: float = 4.6
@@ -17,6 +18,7 @@ signal cart_state_changed(is_pushing: bool, count: int, cap: int)
 @export var gravity_scale: float = 1.0
 
 var pushed_cart: HandTruck = null
+var driven_forklift: Forklift = null
 var _mouse_captured: bool = true
 var _bob_time: float = 0.0
 var _step_accum: float = 0.0
@@ -61,7 +63,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		place_coop_ping()
 
 	if event.is_action_pressed(&"drop_item"):
-		if is_pushing_cart():
+		if is_driving_forklift():
+			exit_forklift()
+		elif is_pushing_cart():
 			stop_pushing_cart()
 		elif carry_component.has_item():
 			var held: CarryableItem = carry_component.held_item
@@ -73,8 +77,25 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_released(&"drop_item") and _is_charging_throw:
 		_release_throw()
 
+	if is_driving_forklift():
+		if event.is_action_pressed(&"secondary_action"):
+			driven_forklift.toggle_mast_lift()
+		elif event.is_action_pressed(&"interact"):
+			driven_forklift.try_dispatch_nearby()
+
 
 func _physics_process(delta: float) -> void:
+	if is_driving_forklift():
+		var input_dir: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+		driven_forklift.drive_step(-input_dir.y, input_dir.x, delta)
+		global_position = driven_forklift.driver_seat.global_position
+		rotation.y = driven_forklift.rotation.y
+		vehicle_state_changed.emit(true, driven_forklift.get_item_count(), driven_forklift.max_slots)
+		var p_txt: String = "Autoelevador (%d/%d) — [W/S] Avanzar | [A/D] Girar | [F] Horquilla | [G] Bajar" % [driven_forklift.get_item_count(), driven_forklift.max_slots]
+		if p_txt != _last_prompt:
+			_last_prompt = p_txt
+			prompt_changed.emit(p_txt)
+		return
 	_apply_movement(delta)
 	_update_throw_charge(delta)
 	_update_pushed_cart(delta)
@@ -168,10 +189,12 @@ func place_coop_ping(custom_label: String = "") -> PingMarker:
 
 	var marker := PingMarker.new()
 	marker.label_text = lbl
+	marker.ping_color = NetworkManager.get_peer_color(peer_id) if NetworkManager.is_online else Color(0.18, 0.88, 1.0, 1.0)
 	get_tree().current_scene.add_child(marker)
 	marker.global_position = hit_pos
 	AudioManager.play_sfx(&"scanner_beep", -9.0, 0.0)
 	EventBus.ping_placed.emit(hit_pos, lbl, peer_id)
+	NetworkManager.send_ping(hit_pos, lbl)
 	return marker
 
 
@@ -327,12 +350,44 @@ func stop_pushing_cart() -> void:
 	cart_state_changed.emit(false, 0, 3)
 
 
+func is_driving_forklift() -> bool:
+	return driven_forklift != null and is_instance_valid(driven_forklift)
+
+
+func get_driven_forklift() -> Forklift:
+	return driven_forklift
+
+
+func enter_forklift(fl: Forklift) -> void:
+	if fl == null or is_carrying_item() or is_pushing_cart() or is_driving_forklift():
+		return
+	driven_forklift = fl
+	driven_forklift.set_driver(peer_id)
+	collision_layer = 0
+	global_position = driven_forklift.driver_seat.global_position
+	rotation.y = driven_forklift.rotation.y
+	AudioManager.play_sfx(&"truck_horn", -10.0, 0.08)
+	vehicle_state_changed.emit(true, driven_forklift.get_item_count(), driven_forklift.max_slots)
+
+
+func exit_forklift() -> void:
+	if not is_driving_forklift():
+		return
+	var fl: Forklift = driven_forklift
+	driven_forklift = null
+	fl.set_driver(0)
+	collision_layer = 2
+	var side_exit: Vector3 = fl.global_position + fl.global_transform.basis.x * 1.45 + Vector3(0.0, 0.1, 0.0)
+	global_position = side_exit
+	vehicle_state_changed.emit(false, 0, 4)
+
+
 func get_held_item() -> CarryableItem:
 	return carry_component.held_item
 
 
 func try_pick_up_item(item: CarryableItem) -> bool:
-	if is_pushing_cart():
+	if is_pushing_cart() or is_driving_forklift():
 		return false
 	return carry_component.pick_up(item)
 

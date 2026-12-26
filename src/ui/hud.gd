@@ -32,6 +32,7 @@ func _ready() -> void:
 	EventBus.campaign_mode_changed.connect(_on_mode_changed)
 	EventBus.state_loaded.connect(_refresh_empire_hud)
 	EventBus.hud_toast_requested.connect(_show_toast)
+	NetworkManager.session_changed.connect(_refresh_empire_hud)
 
 
 func bind_player(player: PlayerController) -> void:
@@ -42,6 +43,7 @@ func bind_player(player: PlayerController) -> void:
 	player.throw_charge_changed.connect(_on_lift_state_changed)
 	player.held_item_updated.connect(_on_held_item_updated)
 	player.cart_state_changed.connect(_on_cart_state_changed)
+	player.vehicle_state_changed.connect(_on_vehicle_state_changed)
 
 
 func _on_mode_changed(_mode_id: StringName) -> void:
@@ -62,7 +64,8 @@ func _refresh_empire_hud() -> void:
 	if not lay.is_empty():
 		shape_str = " · %s (%d m²)" % [String(lay.get("shape_name", "")), int(round(float(lay.get("area_m2", 0.0))))]
 	var mode_badge: String = "TITÁN" if String(s["campaign_mode"]) == "titanic" else "STD"
-	stats_label.text = "v0.7.1 %s #%d | x%.2f | AGV %d/%d | %d%% | Z %d/%d" % [
+	var coop_badge: String = " | CO-OP %d/4" % NetworkManager.connected_peers.size() if NetworkManager.is_online else ""
+	stats_label.text = "v0.8.0 %s #%d | x%.2f | AGV %d/%d | %d%% | Z %d/%d%s" % [
 		mode_badge,
 		s["run_seed"],
 		EconomyManager.payout_multiplier,
@@ -71,6 +74,7 @@ func _refresh_empire_hud() -> void:
 		s["completion_pct"],
 		s["zones_open"],
 		s["zones_total"],
+		coop_badge,
 	]
 	if s["completion_pct"] >= 100:
 		trash_label.text = "Parque 9/9 al 100% ✓"
@@ -141,6 +145,14 @@ func _on_cart_state_changed(is_pushing: bool, count: int, cap: int) -> void:
 		return
 	held_panel.visible = true
 	held_label.text = "Empujando zorra: %d/%d cajas  (vel. 100%%)  |  [G] Estacionar" % [count, cap]
+
+
+func _on_vehicle_state_changed(is_driving: bool, count: int, cap: int) -> void:
+	if not is_driving:
+		held_panel.visible = false
+		return
+	held_panel.visible = true
+	held_label.text = "Autoelevador: %d/%d cargas  |  [F] Subir/Bajar horquilla  |  [G] Bajar" % [count, cap]
 
 
 func _show_toast(message: String) -> void:

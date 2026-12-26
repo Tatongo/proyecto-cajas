@@ -21,31 +21,81 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="Panel" type="PanelContainer" parent="Overlay/Center"]
-custom_minimum_size = Vector2(540, 0)
+custom_minimum_size = Vector2(580, 0)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Overlay/Center/Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 26
-theme_override_constants/margin_top = 22
-theme_override_constants/margin_right = 26
-theme_override_constants/margin_bottom = 22
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
 
 [node name="VBox" type="VBoxContainer" parent="Overlay/Center/Panel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Overlay/Center/Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "PROYECTO CAJAS — v0.7.1 ALPHA"
+theme_override_font_sizes/font_size = 22
+text = "PROYECTO CAJAS — v0.8.0 BETA"
 horizontal_alignment = 1
 
 [node name="StatsLabel" type="Label" parent="Overlay/Center/Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 text = "Dinero: $0"
 horizontal_alignment = 1
+
+[node name="CoopPanel" type="PanelContainer" parent="Overlay/Center/Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="CoopVBox" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="CoopStatus" type="Label" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "Estado Co-op: Solo (Offline)"
+horizontal_alignment = 1
+
+[node name="CoopInputs" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NameEdit" type="LineEdit" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox/CoopInputs"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Operario"
+placeholder_text = "Tu nombre"
+
+[node name="IpEdit" type="LineEdit" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox/CoopInputs"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "127.0.0.1"
+placeholder_text = "IP del Host"
+
+[node name="CoopBtns" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HostBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox/CoopBtns"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Crear Co-op (2-4)"
+
+[node name="JoinBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox/CoopBtns"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Unirse"
+
+[node name="DisconnectBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox/CoopBtns"]
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "Salir Co-op"
 
 [node name="VolumeRow" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/VBox"]
 layout_mode = 2
@@ -71,45 +121,45 @@ horizontal_alignment = 2
 
 [node name="Buttons" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 7
+theme_override_constants/separation = 6
 
 [node name="ResumeBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 text = "Continuar"
 
 [node name="MapBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 text = "Ver Plano de 9 Zonas [M]"
 
 [node name="ModeBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 text = "Reiniciar en Modo TITÁNICA (6-10h, 3x carga)"
 
 [node name="SaveBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 text = "Guardar Partida"
 
 [node name="LoadBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 text = "Cargar Partida"
 
 [node name="ResetBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 text = "Nueva Partida (Nueva Semilla)"
 
 [node name="QuitBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 text = "Guardar y Salir"
 
 [node name="Legend" type="Label" parent="Overlay/Center/Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-text = "WASD Mover | E Usar | G/RMB Soltar/Lanzar | F Sellar | R Escáner | Q Ping | M Plano | Esc/Tab Menú"
+text = "WASD Mover | E Usar | G/RMB Soltar/Lanzar | F Sellar/Horquilla | R Escáner | Q Ping | M Plano | Tab Menú"
 horizontal_alignment = 1

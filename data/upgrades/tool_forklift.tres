@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tool_forklift"
+display_name = "Autoelevador Eléctrico"
+description = "Habilita el autoelevador conducible en Sector E (4 pallets/maquinaria sin lentitud)."
+category = 0
+cost = 3200
+required_zone_id = &"zone_05"
+requires_backlog_cleared = false
+required_upgrades = Array[StringName]([])
+payout_bonus_add = 0.0
+heavy_speed_bonus_add = 0.2
+lift_time_multiplier = 0.75

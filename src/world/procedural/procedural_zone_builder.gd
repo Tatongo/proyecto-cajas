@@ -29,6 +29,7 @@ const SC_TRASH_BIN: PackedScene = preload("res://src/logistics/trash_bin.tscn")
 const SC_OPEN_BOX: PackedScene = preload("res://src/logistics/open_shipping_box.tscn")
 const SC_DOCK: PackedScene = preload("res://src/logistics/shipping_dock.tscn")
 const SC_HAND_TRUCK: PackedScene = preload("res://src/logistics/hand_truck.tscn")
+const SC_FORKLIFT: PackedScene = preload("res://src/logistics/forklift.tscn")
 const SC_CARRY_BOX: PackedScene = preload("res://src/logistics/carryable_box.tscn")
 const SC_BUILD_PAD: PackedScene = preload("res://src/world/build_pad.tscn")
 const SC_GATE: PackedScene = preload("res://src/world/shutter_gate.tscn")
@@ -296,6 +297,17 @@ static func build_indoor_zone(zone_data: ZoneData, run_seed: int, world_origin: 
 		stations_root.add_child(ht)
 		occupied[ht_cell] = true
 		used_station_cells.append(ht_cell)
+
+	# Drivable Electric Forklift in Sector E
+	if zone_data.has_forklift:
+		var fl_cell: Vector2i = _take_interior_cell(free_cells, occupied, cells, used_station_cells, 2)
+		var fl: Forklift = SC_FORKLIFT.instantiate() as Forklift
+		fl.name = "Forklift"
+		fl.position = ZoneLayoutGenerator.cell_to_local(fl_cell) + Vector3(0.0, 0.02, 0.0)
+		fl.rotation.y = _face_center_yaw(fl.position, cells) + PI
+		stations_root.add_child(fl)
+		occupied[fl_cell] = true
+		used_station_cells.append(fl_cell)
 
 	# BuildPads for upgrades (well spaced, clear of corridor)
 	var pad_upgrades: Array[UpgradeData] = []
@@ -1119,6 +1131,34 @@ static func _take_distant_cell(free_cells: Array[Vector2i], occupied: Dictionary
 			free_cells.remove_at(i)
 			return c
 	return Vector2i(1, -3)
+
+
+static func _take_interior_cell(free_cells: Array[Vector2i], occupied: Dictionary, cells: Dictionary, avoid: Array[Vector2i], min_manhattan: int) -> Vector2i:
+	for i in range(free_cells.size()):
+		var c: Vector2i = free_cells[i]
+		if occupied.has(c):
+			continue
+		var has_clearance: bool = (
+			cells.has(c + Vector2i(1, 0))
+			and cells.has(c + Vector2i(-1, 0))
+			and cells.has(c + Vector2i(0, 1))
+			and cells.has(c + Vector2i(0, -1))
+			and not occupied.has(c + Vector2i(1, 0))
+			and not occupied.has(c + Vector2i(-1, 0))
+			and not occupied.has(c + Vector2i(0, 1))
+			and not occupied.has(c + Vector2i(0, -1))
+		)
+		if not has_clearance:
+			continue
+		var ok: bool = true
+		for a in avoid:
+			if abs(c.x - a.x) + abs(c.y - a.y) < min_manhattan:
+				ok = false
+				break
+		if ok:
+			free_cells.remove_at(i)
+			return c
+	return _take_distant_cell(free_cells, occupied, avoid, min_manhattan)
 
 
 static func _face_center_yaw(pos: Vector3, cells: Dictionary) -> float:

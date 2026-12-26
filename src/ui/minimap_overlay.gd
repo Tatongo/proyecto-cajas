@@ -36,10 +36,11 @@ func _input(event: InputEvent) -> void:
 func open_map() -> void:
 	_is_open = true
 	overlay.visible = true
-	get_tree().paused = true
+	if not NetworkManager.is_online:
+		get_tree().paused = true
 	var mode_tag: String = "TITÁNICA" if ProgressionManager.campaign_mode == &"titanic" else "ESTÁNDAR"
 	title_label.text = "PLANO DE 9 ZONAS — SEMILLA #%d (%s)" % [ProgressionManager.run_seed, mode_tag]
-	footer_label.text = "Azul: Abierta  |  Verde: Rescatada  |  Gris: Bloqueada  |  Flecha: Tu posición  |  [M / Esc] Cerrar"
+	footer_label.text = "Azul: Abierta  |  Verde: Rescatada  |  Gris: Bloqueada  |  Puntos: Jugadores  |  [M / Esc] Cerrar"
 	if _player != null:
 		_player.set_mouse_captured(false)
 	canvas.queue_redraw()
@@ -48,7 +49,8 @@ func open_map() -> void:
 func close_map() -> void:
 	_is_open = false
 	overlay.visible = false
-	get_tree().paused = false
+	if not NetworkManager.is_online:
+		get_tree().paused = false
 	if _player != null:
 		_player.set_mouse_captured(true)
 
@@ -164,6 +166,20 @@ func _on_canvas_draw() -> void:
 			canvas.draw_string(font, Vector2(ctr.x - 34, ctr.y + 13), "%dm²" % area, HORIZONTAL_ALIGNMENT_CENTER, 68, 10, Color(0.86, 0.94, 1, 0.92))
 			if zid == &"zone_01" or zid == &"zone_08" or zid == &"zone_09":
 				canvas.draw_string(font, Vector2(best_rect.get_center().x - 58, box_max_y + 16), sname, HORIZONTAL_ALIGNMENT_CENTER, 116, 11, Color(1, 0.92, 0.65, 0.92))
+
+	# Draw remote co-op peers if online
+	if NetworkManager.is_online:
+		var my_id: int = NetworkManager.get_local_peer_id()
+		for k in NetworkManager.connected_peers.keys():
+			var pid: int = int(k)
+			if pid == my_id:
+				continue
+			var pinfo: Dictionary = NetworkManager.connected_peers[k]
+			var ppos: Vector3 = pinfo.get("pos", Vector3.ZERO)
+			var rpx: Vector2 = to_px.call(ppos.x, ppos.z)
+			var pcol: Color = NetworkManager.get_peer_color(pid)
+			canvas.draw_circle(rpx, 6.0, pcol)
+			canvas.draw_circle(rpx, 6.0, Color(0.05, 0.08, 0.12, 1.0), false, 1.5)
 
 	# Draw live player marker
 	if _player != null and is_instance_valid(_player):

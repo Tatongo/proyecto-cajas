@@ -22,6 +22,7 @@ extends Resource
 
 @export_group("Zone Capabilities")
 @export var has_hand_truck: bool = false
+@export var has_forklift: bool = false
 @export var has_sorter_express: bool = false
 @export var agv_count: int = 1
 @export var agv_start_number: int = 1

@@ -1,9 +1,9 @@
 extends Node
 ## Tracks run_seed, campaign_mode (Standard vs Titanic 6-10h), 9 zones, 36 upgrades, partial persistence, stats, and autosave.
 
-const VERSION_STRING: String = "0.7.1-alpha"
+const VERSION_STRING: String = "0.8.0-beta"
 const TOTAL_ZONES: int = 9
-const TOTAL_UPGRADES: int = 36
+const TOTAL_UPGRADES: int = 37
 const MAX_AGVS: int = 18
 
 const ZONE_ORDER: Array[StringName] = [
@@ -187,6 +187,11 @@ func can_purchase_upgrade(upgrade: UpgradeData) -> bool:
 
 
 func purchase_upgrade(upgrade: UpgradeData) -> bool:
+	if upgrade == null:
+		return false
+	if NetworkManager.is_online and not NetworkManager.is_host():
+		NetworkManager.request_purchase_upgrade(upgrade.id)
+		return false
 	if not can_purchase_upgrade(upgrade):
 		return false
 	var final_cost: int = get_upgrade_cost(upgrade)
