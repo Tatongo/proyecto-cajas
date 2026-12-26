@@ -32,6 +32,7 @@ func _ready() -> void:
 	EventBus.zone_unlocked.connect(_on_host_zone_changed)
 	EventBus.backlog_cleared.connect(_on_host_zone_changed)
 	EventBus.item_cleared.connect(_on_host_item_cleared)
+	EventBus.demand_event_changed.connect(_on_host_demand_event_changed)
 
 
 func get_local_peer_id() -> int:
@@ -314,7 +315,7 @@ func _rpc_request_purchase_upgrade(upgrade_id_str: String) -> void:
 	var target_id := StringName(upgrade_id_str)
 	# Search known upgrades across all ZoneData definitions
 	for zd in WorldManager.ZONE_DATA_LIST:
-		for u in [zd.remodel_upgrade, zd.tool_upgrade, zd.conveyor_upgrade, zd.agv_upgrade, zd.exit_gate_upgrade]:
+		for u in [zd.remodel_upgrade, zd.tool_upgrade, zd.staff_upgrade, zd.conveyor_upgrade, zd.agv_upgrade, zd.exit_gate_upgrade]:
 			if u != null and u.id == target_id:
 				ProgressionManager.purchase_upgrade(u)
 				return
@@ -323,6 +324,24 @@ func _rpc_request_purchase_upgrade(upgrade_id_str: String) -> void:
 		if up != null and up.id == target_id:
 			ProgressionManager.purchase_upgrade(up)
 			return
+
+
+func _on_host_demand_event_changed(ev_name: String, mult: float, time_left: float) -> void:
+	if is_online and is_host() and not _applying_network_sync and connected_peers.size() > 1:
+		_rpc_sync_demand_event.rpc(ev_name, mult, time_left)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_sync_demand_event(ev_name: String, mult: float, time_left: float) -> void:
+	_applying_network_sync = true
+	if ev_name.is_empty() or time_left <= 0.0:
+		DemandEventManager.clear_event()
+	else:
+		DemandEventManager.active_event_name = ev_name
+		DemandEventManager.active_multiplier = mult
+		DemandEventManager.time_left = time_left
+		EventBus.demand_event_changed.emit(ev_name, mult, time_left)
+	_applying_network_sync = false
 
 
 @rpc("authority", "call_remote", "reliable")

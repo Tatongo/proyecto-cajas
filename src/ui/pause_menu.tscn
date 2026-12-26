@@ -12,7 +12,7 @@ visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.06, 0.08, 0.12, 0.72)
+color = Color(0.05, 0.07, 0.11, 0.80)
 
 [node name="Center" type="CenterContainer" parent="Overlay"]
 layout_mode = 1
@@ -21,15 +21,15 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="Panel" type="PanelContainer" parent="Overlay/Center"]
-custom_minimum_size = Vector2(580, 0)
+custom_minimum_size = Vector2(840, 0)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Overlay/Center/Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 18
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 16
 
 [node name="VBox" type="VBoxContainer" parent="Overlay/Center/Panel/Margin"]
 layout_mode = 2
@@ -37,8 +37,8 @@ theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Overlay/Center/Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "PROYECTO CAJAS — v0.8.0 BETA"
+theme_override_font_sizes/font_size = 21
+text = "PROYECTO CAJAS — v0.9.2 BETA"
 horizontal_alignment = 1
 
 [node name="StatsLabel" type="Label" parent="Overlay/Center/Panel/Margin/VBox"]
@@ -47,65 +47,104 @@ theme_override_font_sizes/font_size = 13
 text = "Dinero: $0"
 horizontal_alignment = 1
 
-[node name="CoopPanel" type="PanelContainer" parent="Overlay/Center/Panel/Margin/VBox"]
+[node name="Columns" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="LeftCol" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="CoopPanel" type="PanelContainer" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol"]
 layout_mode = 2
 
-[node name="CoopVBox" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel"]
+[node name="CoopMargin" type="MarginContainer" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/CoopPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="CoopVBox" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/CoopPanel/CoopMargin"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="CoopStatus" type="Label" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox"]
+[node name="CoopStatus" type="Label" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/CoopPanel/CoopMargin/CoopVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.9, 1, 1)
 theme_override_font_sizes/font_size = 13
 text = "Estado Co-op: Solo (Offline)"
 horizontal_alignment = 1
 
-[node name="CoopInputs" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox"]
+[node name="CoopInputs" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/CoopPanel/CoopMargin/CoopVBox"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="NameEdit" type="LineEdit" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox/CoopInputs"]
+[node name="NameEdit" type="LineEdit" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/CoopPanel/CoopMargin/CoopVBox/CoopInputs"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Operario"
 placeholder_text = "Tu nombre"
 
-[node name="IpEdit" type="LineEdit" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox/CoopInputs"]
+[node name="IpEdit" type="LineEdit" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/CoopPanel/CoopMargin/CoopVBox/CoopInputs"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "127.0.0.1"
 placeholder_text = "IP del Host"
 
-[node name="CoopBtns" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox"]
+[node name="CoopBtns" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/CoopPanel/CoopMargin/CoopVBox"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="HostBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox/CoopBtns"]
+[node name="HostBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/CoopPanel/CoopMargin/CoopVBox/CoopBtns"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Crear Co-op (2-4)"
+text = "Crear Co-op"
 
-[node name="JoinBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox/CoopBtns"]
+[node name="JoinBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/CoopPanel/CoopMargin/CoopVBox/CoopBtns"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Unirse"
 
-[node name="DisconnectBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/CoopPanel/CoopVBox/CoopBtns"]
+[node name="DisconnectBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/CoopPanel/CoopMargin/CoopVBox/CoopBtns"]
 layout_mode = 2
 size_flags_horizontal = 3
 disabled = true
 text = "Salir Co-op"
 
-[node name="VolumeRow" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/VBox"]
+[node name="SettingsPanel" type="PanelContainer" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol"]
 layout_mode = 2
-theme_override_constants/separation = 12
 
-[node name="VolumeTitle" type="Label" parent="Overlay/Center/Panel/Margin/VBox/VolumeRow"]
+[node name="SetMargin" type="MarginContainer" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel"]
 layout_mode = 2
-text = "Volumen SFX"
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
 
-[node name="VolumeSlider" type="HSlider" parent="Overlay/Center/Panel/Margin/VBox/VolumeRow"]
+[node name="SetVBox" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SetTitle" type="Label" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.88, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "Ajustes de Audio, Cámara y Gráficos"
+horizontal_alignment = 1
+
+[node name="VolumeRow" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="VolumeTitle" type="Label" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox/VolumeRow"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Vol. SFX"
+
+[node name="VolumeSlider" type="HSlider" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox/VolumeRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -113,48 +152,138 @@ max_value = 100.0
 step = 5.0
 value = 75.0
 
-[node name="VolumeValue" type="Label" parent="Overlay/Center/Panel/Margin/VBox/VolumeRow"]
+[node name="VolumeValue" type="Label" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox/VolumeRow"]
 custom_minimum_size = Vector2(44, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 13
 text = "75%"
 horizontal_alignment = 2
 
-[node name="Buttons" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/VBox"]
+[node name="AmbRow" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 
-[node name="ResumeBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 32)
+[node name="AmbTitle" type="Label" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox/AmbRow"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Ambiente"
+
+[node name="AmbSlider" type="HSlider" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox/AmbRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 5.0
+value = 45.0
+
+[node name="AmbValue" type="Label" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox/AmbRow"]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "45%"
+horizontal_alignment = 2
+
+[node name="FovRow" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FovTitle" type="Label" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox/FovRow"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "FOV"
+
+[node name="FovSlider" type="HSlider" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox/FovRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 65.0
+max_value = 100.0
+step = 1.0
+value = 75.0
+
+[node name="FovValue" type="Label" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox/FovRow"]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "75°"
+horizontal_alignment = 2
+
+[node name="SensRow" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SensTitle" type="Label" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox/SensRow"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Sensib."
+
+[node name="SensSlider" type="HSlider" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox/SensRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 40.0
+max_value = 220.0
+step = 10.0
+value = 100.0
+
+[node name="SensValue" type="Label" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox/SensRow"]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "100%"
+horizontal_alignment = 2
+
+[node name="QualityBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Columns/LeftCol/SettingsPanel/SetMargin/SetVBox"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+text = "Calidad: Alto (SSAO + Sombras)"
+
+[node name="RightCol" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 7
+
+[node name="ResumeBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Columns/RightCol"]
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 text = "Continuar"
 
-[node name="MapBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 30)
+[node name="MapBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Columns/RightCol"]
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 text = "Ver Plano de 9 Zonas [M]"
 
-[node name="ModeBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 30)
+[node name="ModeBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Columns/RightCol"]
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-text = "Reiniciar en Modo TITÁNICA (6-10h, 3x carga)"
+text = "Reiniciar en Modo TITÁNICA (6-10h)"
 
-[node name="SaveBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 30)
+[node name="PrestigeBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Columns/RightCol"]
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-text = "Guardar Partida"
+disabled = true
+text = "Nueva Sucursal (+50% Prestigio) [0%]"
 
-[node name="LoadBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 30)
+[node name="SaveBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Columns/RightCol"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "Guardar Partida (v5)"
+
+[node name="LoadBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Columns/RightCol"]
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 text = "Cargar Partida"
 
-[node name="ResetBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 30)
+[node name="ResetBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Columns/RightCol"]
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 text = "Nueva Partida (Nueva Semilla)"
 
-[node name="QuitBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 30)
+[node name="QuitBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Columns/RightCol"]
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 text = "Guardar y Salir"
 

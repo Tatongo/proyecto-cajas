@@ -42,6 +42,15 @@ func _ready() -> void:
 	_capture_mouse(true)
 
 
+func apply_fov(fov_deg: float) -> void:
+	if camera != null:
+		camera.fov = clampf(fov_deg, 65.0, 100.0)
+
+
+func apply_mouse_sensitivity(scale_mult: float) -> void:
+	mouse_sensitivity = 0.0022 * clampf(scale_mult, 0.4, 2.2)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if get_tree().paused:
 		return

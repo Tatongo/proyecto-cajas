@@ -20,6 +20,7 @@ ProgressionManager="*res://src/autoload/progression_manager.gd"
 SaveManager="*res://src/autoload/save_manager.gd"
 AudioManager="*res://src/autoload/audio_manager.gd"
 NetworkManager="*res://src/autoload/network_manager.gd"
+DemandEventManager="*res://src/autoload/demand_event_manager.gd"
 
 [display]
 

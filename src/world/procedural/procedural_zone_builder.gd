@@ -275,11 +275,12 @@ static func build_indoor_zone(zone_data: ZoneData, run_seed: int, world_origin: 
 	var used_station_cells: Array[Vector2i] = [dock_cell, trash_cell]
 
 	# PackingTable + OpenShippingBox if zone has loose items
+	var open_box: OpenShippingBox = null
 	if zone_data.initial_loose_count > 0:
 		var pack_cell: Vector2i = _take_distant_cell(free_cells, occupied, used_station_cells, 2)
 		var p_pos: Vector3 = ZoneLayoutGenerator.cell_to_local(pack_cell)
 		_build_packing_table(stations_root, p_pos)
-		var open_box: OpenShippingBox = SC_OPEN_BOX.instantiate() as OpenShippingBox
+		open_box = SC_OPEN_BOX.instantiate() as OpenShippingBox
 		open_box.name = "OpenShippingBox"
 		open_box.position = p_pos + Vector3(0.0, 0.85, 0.0)
 		open_box.zone_id = zone_data.id
@@ -311,7 +312,7 @@ static func build_indoor_zone(zone_data: ZoneData, run_seed: int, world_origin: 
 
 	# BuildPads for upgrades (well spaced, clear of corridor)
 	var pad_upgrades: Array[UpgradeData] = []
-	for u in [zone_data.remodel_upgrade, zone_data.tool_upgrade, zone_data.conveyor_upgrade, zone_data.agv_upgrade]:
+	for u in [zone_data.remodel_upgrade, zone_data.tool_upgrade, zone_data.staff_upgrade, zone_data.conveyor_upgrade, zone_data.agv_upgrade]:
 		if u != null:
 			pad_upgrades.append(u)
 	_shuffle_generic(pad_upgrades, rng)
@@ -328,6 +329,7 @@ static func build_indoor_zone(zone_data: ZoneData, run_seed: int, world_origin: 
 		pad_cells.append(pcell)
 
 	# 9. AGV Fleet inside UpgradeActivator
+	var spawned_agvs: Array[AGVRobot] = []
 	if zone_data.agv_upgrade != null and zone_data.agv_count > 0:
 		var agv_group := Node3D.new()
 		agv_group.name = "AGVGroup"
@@ -345,6 +347,7 @@ static func build_indoor_zone(zone_data: ZoneData, run_seed: int, world_origin: 
 			agv.target_dock_path = NodePath("../../Stations/ShippingDock_Main")
 			agv.items_root_path = NodePath("../../InitialItems")
 			agv_group.add_child(agv)
+			spawned_agvs.append(agv)
 			occupied[acell] = true
 
 	# 10. If conveyor failed to find a spot (ultra-rare fallback), add standalone OrderSpawner
@@ -384,6 +387,46 @@ static func build_indoor_zone(zone_data: ZoneData, run_seed: int, world_origin: 
 		racks_root.add_child(rack)
 		occupied[c] = true
 		placed_racks.append(c)
+
+	# 11b. Build walkable cell map excluding racks and conveyor segments for BFS AGV/NPC pathfinding
+	var blocked_nav: Dictionary = {}
+	for pr in placed_racks:
+		blocked_nav[pr] = true
+	for cvc in conv_placed.get("cells", []):
+		blocked_nav[cvc] = true
+	var walkable_cells: Dictionary = {}
+	for key in cells.keys():
+		if not blocked_nav.has(key):
+			walkable_cells[key] = true
+	for agv in spawned_agvs:
+		agv.configure_navigation(zone, walkable_cells, cells)
+
+	# 11c. Hireable NPC helper worker inside UpgradeActivator (Zone 1 & Zone 4)
+	if zone_data.staff_upgrade != null:
+		var staff_group := Node3D.new()
+		staff_group.name = "StaffGroup"
+		staff_group.set_script(SCR_ACTIVATOR)
+		staff_group.set("required_upgrade_id", zone_data.staff_upgrade.id)
+		zone.add_child(staff_group)
+		var wcell: Vector2i = _take_free_cell(free_cells, occupied, cells, 1)
+		var npc := NPCWorker.new()
+		npc.name = "NPCWorker_%s" % zone_data.short_tag
+		npc.position = ZoneLayoutGenerator.cell_to_local(wcell)
+		var w_col := Color(0.18, 0.78, 0.48, 1.0) if zone_data.zone_index == 0 else Color(0.22, 0.62, 0.96, 1.0)
+		npc.setup_worker(
+			"Operario %s" % zone_data.short_tag,
+			zone_data.id,
+			items_root,
+			trash_bin,
+			open_box,
+			main_dock,
+			zone,
+			walkable_cells,
+			cells,
+			w_col
+		)
+		staff_group.add_child(npc)
+		occupied[wcell] = true
 
 	# 12. Optional pallet jack prop in a spare corner
 	var jack_spots: Array[Vector2i] = []
@@ -973,8 +1016,11 @@ static func _place_conveyor_line(
 					break
 
 		# Reserve main line cells
+		var conv_cells: Array[Vector2i] = []
 		for k in range(lane_len):
-			occupied[Vector2i(start_cell.x, start_cell.y - k)] = true
+			var rc := Vector2i(start_cell.x, start_cell.y - k)
+			occupied[rc] = true
+			conv_cells.append(rc)
 
 		# Spawner pad & OrderSpawner at start end
 		var sp_pos: Vector3 = ZoneLayoutGenerator.cell_to_local(start_cell)
@@ -1015,6 +1061,7 @@ static func _place_conveyor_line(
 					var dk_cell := Vector2i(cc.x + divert_side * 2, cc.y)
 					occupied[br_cell] = true
 					occupied[dk_cell] = true
+					conv_cells.append(br_cell)
 					var br_cv: Node3D = SC_CONV.instantiate() as Node3D
 					br_cv.position = ZoneLayoutGenerator.cell_to_local(br_cell)
 					br_cv.rotation.y = deg_to_rad(-90.0 * float(divert_side))
@@ -1039,8 +1086,8 @@ static func _place_conveyor_line(
 						sc.position = cp
 						line.add_child(sc)
 
-		return {"has_spawner": true, "start_cell": start_cell}
-	return {"has_spawner": false}
+		return {"has_spawner": true, "start_cell": start_cell, "cells": conv_cells}
+	return {"has_spawner": false, "cells": []}
 
 
 static func _add_order_spawner(stations_root: Node3D, items_root: Node3D, zone_data: ZoneData, pos: Vector3) -> void:

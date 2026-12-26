@@ -91,6 +91,37 @@ theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 
+[node name="TopRight" type="MarginContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -330.0
+offset_top = 16.0
+offset_right = -18.0
+offset_bottom = 70.0
+mouse_filter = 2
+
+[node name="EventPanel" type="PanelContainer" parent="TopRight"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EventMargin" type="MarginContainer" parent="TopRight/EventPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 6
+
+[node name="EventLabel" type="Label" parent="TopRight/EventPanel/EventMargin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.34, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 15
+text = "★ HOT SALE · x1.50 (24s)"
+horizontal_alignment = 1
+
 [node name="CenterPrompt" type="CenterContainer" parent="."]
 anchors_preset = 8
 anchor_left = 0.5

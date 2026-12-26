@@ -1,24 +1,40 @@
 extends Node
-## JSON save/load persistence (v4) supporting multi-session partial item clearing, campaign_mode, run_seed, economy, and audio.
+## JSON save/load persistence (v5) supporting partial item clearing, campaign_mode, prestige, run_seed, economy, and audio/video settings.
 
 const SAVE_PATH: String = "user://save_data.json"
-const SAVE_VERSION: int = 4
+const SAVE_VERSION: int = 5
+
+var loaded_settings: Dictionary = {
+	"master_volume": 0.75,
+	"ambient_volume": 0.45,
+	"fov": 75.0,
+	"mouse_sens": 1.0,
+	"quality_preset": 2,
+}
 
 
 func has_save() -> bool:
 	return FileAccess.file_exists(SAVE_PATH)
 
 
+func set_setting(key: String, value: Variant) -> void:
+	loaded_settings[key] = value
+
+
+func get_setting(key: String, default_val: Variant) -> Variant:
+	return loaded_settings.get(key, default_val)
+
+
 func save_game() -> Error:
+	loaded_settings["master_volume"] = AudioManager.get_master_volume_linear()
+	loaded_settings["ambient_volume"] = AudioManager.get_ambient_volume_linear()
 	var payload: Dictionary = {
 		"version": SAVE_VERSION,
 		"run_seed": ProgressionManager.run_seed,
 		"campaign_mode": String(ProgressionManager.campaign_mode),
 		"economy": EconomyManager.get_save_dict(),
 		"progression": ProgressionManager.get_save_dict(),
-		"settings": {
-			"master_volume": AudioManager.get_master_volume_linear(),
-		},
+		"settings": loaded_settings.duplicate(),
 	}
 	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
@@ -54,8 +70,12 @@ func load_game() -> Error:
 		prog["campaign_mode"] = dict["campaign_mode"]
 	ProgressionManager.load_save_dict(prog)
 	var settings: Dictionary = dict.get("settings", {})
-	if settings.has("master_volume"):
-		AudioManager.set_master_volume_linear(float(settings["master_volume"]))
+	for k in settings.keys():
+		loaded_settings[String(k)] = settings[k]
+	if loaded_settings.has("master_volume"):
+		AudioManager.set_master_volume_linear(float(loaded_settings["master_volume"]))
+	if loaded_settings.has("ambient_volume"):
+		AudioManager.set_ambient_volume_linear(float(loaded_settings["ambient_volume"]))
 	EventBus.state_loaded.emit()
 	return OK
 

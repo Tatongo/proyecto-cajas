@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ZoneData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="ZoneData" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://src/data_types/zone_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/items/parcel_small_a.tres" id="2_res"]
@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/upgrades/auto_z4_conveyor.tres" id="7_res"]
 [ext_resource type="Resource" path="res://data/upgrades/auto_z4_agv_fleet.tres" id="8_res"]
 [ext_resource type="Resource" path="res://data/upgrades/unlock_sector_e.tres" id="9_res"]
+[ext_resource type="Resource" path="res://data/upgrades/staff_worker_z4.tres" id="10_res"]
 
 [resource]
 script = ExtResource("1_script")
@@ -32,6 +33,7 @@ has_sorter_express = false
 agv_count = 2
 agv_start_number = 6
 remodel_upgrade = ExtResource("6_res")
+staff_upgrade = ExtResource("10_res")
 conveyor_upgrade = ExtResource("7_res")
 agv_upgrade = ExtResource("8_res")
 exit_gate_upgrade = ExtResource("9_res")

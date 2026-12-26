@@ -67,6 +67,21 @@ func secondary_interact(_player: Node) -> void:
 		EventBus.hud_toast_requested.emit("Guardá al menos 1 producto antes de sellar.")
 
 
+func pack_item_direct(product_color: Color) -> bool:
+	if _sealed_cooldown:
+		return false
+	if stored_count >= capacity:
+		seal_box()
+		return false
+	stored_count += 1
+	_spawn_preview_cube(product_color)
+	_update_visuals()
+	AudioManager.play_sfx(&"pack_item", -6.0, 0.05)
+	if stored_count >= capacity:
+		seal_box()
+	return true
+
+
 func seal_box() -> void:
 	if stored_count <= 0 or box_scene == null:
 		return

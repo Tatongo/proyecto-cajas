@@ -1,9 +1,9 @@
 extends Node
 ## Tracks run_seed, campaign_mode (Standard vs Titanic 6-10h), 9 zones, 36 upgrades, partial persistence, stats, and autosave.
 
-const VERSION_STRING: String = "0.8.0-beta"
+const VERSION_STRING: String = "0.9.2-beta"
 const TOTAL_ZONES: int = 9
-const TOTAL_UPGRADES: int = 37
+const TOTAL_UPGRADES: int = 39
 const MAX_AGVS: int = 18
 
 const ZONE_ORDER: Array[StringName] = [
@@ -282,7 +282,26 @@ func get_next_objective_text() -> String:
 		return "Automatizá y embellecé el Parque Industrial"
 	if purchased_upgrades.size() < TOTAL_UPGRADES:
 		return "Completá las mejoras restantes (%d/%d)" % [purchased_upgrades.size(), TOTAL_UPGRADES]
-	return "¡Parque Industrial (9 zonas) 100% automatizado! Subí al Mirador"
+	return "¡Parque Industrial (9 zonas) 100% automatizado! Nueva Sucursal lista en [Tab]"
+
+
+func can_prestige() -> bool:
+	return purchased_upgrades.size() >= TOTAL_UPGRADES
+
+
+func perform_prestige() -> bool:
+	if not can_prestige():
+		return false
+	EconomyManager.prestige_level += 1
+	EconomyManager.reset_progress(true)
+	DemandEventManager.reset()
+	var saved_stats: Dictionary = lifetime_stats.duplicate()
+	reset_progress(0, true)
+	lifetime_stats = saved_stats
+	_maybe_autosave()
+	EventBus.automation_stats_changed.emit()
+	EventBus.hud_toast_requested.emit("¡Nueva Sucursal #%d abierta! Bono permanente x%.2f" % [EconomyManager.prestige_level, EconomyManager.get_prestige_multiplier()])
+	return true
 
 
 func reset_progress(new_seed: int = 0, keep_mode: bool = true) -> void:

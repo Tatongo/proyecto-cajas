@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Minimal crisp HUD displaying cash, v0.7.1 mode/seed/stats, active objective, throw/lift bar, and cart/item badge.
+## Minimal crisp HUD displaying cash, v0.9.2 mode/seed/prestige/stats, Demand Event pill, objective, and cart/vehicle badge.
 
 var _toast_tween: Tween
 
@@ -8,6 +8,8 @@ var _toast_tween: Tween
 @onready var stats_label: Label = $TopLeft/Panel/Margin/VBox/StatsLabel
 @onready var trash_label: Label = $TopLeft/Panel/Margin/VBox/TrashLabel
 @onready var orders_label: Label = $TopLeft/Panel/Margin/VBox/OrdersLabel
+@onready var event_panel: PanelContainer = $TopRight/EventPanel
+@onready var event_label: Label = $TopRight/EventPanel/EventMargin/EventLabel
 @onready var prompt_label: Label = $CenterPrompt/PromptLabel
 @onready var lift_container: VBoxContainer = $LiftOverlay
 @onready var lift_label: Label = $LiftOverlay/LiftLabel
@@ -20,6 +22,7 @@ var _toast_tween: Tween
 func _ready() -> void:
 	lift_container.visible = false
 	held_panel.visible = false
+	event_panel.visible = DemandEventManager.is_event_active()
 	toast_label.modulate.a = 0.0
 	_update_money(EconomyManager.money, 0)
 	_refresh_empire_hud()
@@ -32,7 +35,10 @@ func _ready() -> void:
 	EventBus.campaign_mode_changed.connect(_on_mode_changed)
 	EventBus.state_loaded.connect(_refresh_empire_hud)
 	EventBus.hud_toast_requested.connect(_show_toast)
+	EventBus.demand_event_changed.connect(_on_demand_event_changed)
 	NetworkManager.session_changed.connect(_refresh_empire_hud)
+	if DemandEventManager.is_event_active():
+		_on_demand_event_changed(DemandEventManager.active_event_name, DemandEventManager.active_multiplier, DemandEventManager.time_left)
 
 
 func bind_player(player: PlayerController) -> void:
@@ -50,6 +56,15 @@ func _on_mode_changed(_mode_id: StringName) -> void:
 	_refresh_empire_hud()
 
 
+func _on_demand_event_changed(event_name: String, mult: float, time_left: float) -> void:
+	if event_name.is_empty() or time_left <= 0.0:
+		event_panel.visible = false
+	else:
+		event_panel.visible = true
+		event_label.text = "★ %s · x%.2f (%ds)" % [event_name, mult, int(ceil(time_left))]
+	_refresh_empire_hud()
+
+
 func _update_money(new_amount: int, _delta: int) -> void:
 	money_label.text = "$ %d" % new_amount
 
@@ -64,11 +79,13 @@ func _refresh_empire_hud() -> void:
 	if not lay.is_empty():
 		shape_str = " · %s (%d m²)" % [String(lay.get("shape_name", "")), int(round(float(lay.get("area_m2", 0.0))))]
 	var mode_badge: String = "TITÁN" if String(s["campaign_mode"]) == "titanic" else "STD"
+	var p_badge: String = " P%d" % EconomyManager.prestige_level if EconomyManager.prestige_level > 0 else ""
 	var coop_badge: String = " | CO-OP %d/4" % NetworkManager.connected_peers.size() if NetworkManager.is_online else ""
-	stats_label.text = "v0.8.0 %s #%d | x%.2f | AGV %d/%d | %d%% | Z %d/%d%s" % [
+	stats_label.text = "v0.9.2 %s%s #%d | x%.2f | AGV %d/%d | %d%% | Z %d/%d%s" % [
 		mode_badge,
+		p_badge,
 		s["run_seed"],
-		EconomyManager.payout_multiplier,
+		EconomyManager.get_effective_multiplier(),
 		s["agv_count"],
 		s["agv_max"],
 		s["completion_pct"],
@@ -78,7 +95,7 @@ func _refresh_empire_hud() -> void:
 	]
 	if s["completion_pct"] >= 100:
 		trash_label.text = "Parque 9/9 al 100% ✓"
-		orders_label.text = "Todo automatizado"
+		orders_label.text = "Nueva Sucursal disponible en [Tab]"
 	elif active_zid == &"zone_09":
 		trash_label.text = "PK%s" % shape_str
 		orders_label.text = "Activá los 2 hubs y el parque verde"

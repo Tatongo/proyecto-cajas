@@ -1,14 +1,18 @@
 extends Node3D
-## Root gameplay scene entry point: parses CLI flags, loads Save v4, builds 9 zones, and coordinates ENet co-op avatars/pings.
+## Root gameplay scene entry point: parses CLI flags, loads Save v5, builds 9 zones, applies settings, and coordinates co-op & ambience.
 
 @onready var world_manager: WorldManager = $WorldManager
 @onready var player: PlayerController = $Player
 @onready var hud: CanvasLayer = $HUD
 @onready var pause_menu: PauseMenu = $PauseMenu
 @onready var minimap: MinimapOverlay = $MinimapOverlay
+@onready var world_env: WorldEnvironment = $WorldEnvironment
+@onready var sun_light: DirectionalLight3D = $DirectionalLight3D
 
+var quality_preset: int = 2 # 0=Bajo, 1=Medio, 2=Alto
 var _remote_root: Node3D
 var _remote_avatars: Dictionary = {} # peer_id -> RemotePlayerAvatar
+var _amb_check_accum: float = 0.0
 
 
 func _ready() -> void:
@@ -20,6 +24,7 @@ func _ready() -> void:
 	minimap.bind_player(player)
 	pause_menu.bind_player(player)
 	pause_menu.bind_minimap(minimap)
+	pause_menu.bind_main(self)
 
 	NetworkManager.world_snapshot_received.connect(_on_world_snapshot_received)
 	NetworkManager.session_changed.connect(_sync_remote_avatars)
@@ -44,6 +49,8 @@ func _ready() -> void:
 			ProgressionManager.set_campaign_mode(&"titanic")
 		ProgressionManager.ensure_run_seed(cli_seed)
 
+	apply_saved_settings()
+
 	world_manager.build_world(ProgressionManager.run_seed)
 	player.global_transform = world_manager.get_player_spawn_transform()
 	EventBus.state_loaded.emit()
@@ -55,7 +62,32 @@ func _ready() -> void:
 		EventBus.hud_toast_requested.emit("Semilla #%d (%s) — [R] Escáner | [Q] Ping | [M] Plano | [Tab] Co-op." % [ProgressionManager.run_seed, m_lbl])
 
 
+func apply_saved_settings() -> void:
+	player.apply_fov(float(SaveManager.get_setting("fov", 75.0)))
+	player.apply_mouse_sensitivity(float(SaveManager.get_setting("mouse_sens", 1.0)))
+	apply_quality_preset(int(SaveManager.get_setting("quality_preset", 2)))
+
+
+func apply_quality_preset(preset: int) -> void:
+	quality_preset = clampi(preset, 0, 2)
+	SaveManager.set_setting("quality_preset", quality_preset)
+	if world_env != null and world_env.environment != null:
+		world_env.environment.ssao_enabled = (quality_preset >= 2)
+	if sun_light != null:
+		sun_light.shadow_enabled = (quality_preset >= 1)
+		sun_light.shadow_blur = 1.5 if quality_preset >= 2 else 0.6
+
+
 func _process(delta: float) -> void:
+	_amb_check_accum += delta
+	if _amb_check_accum >= 0.5:
+		_amb_check_accum = 0.0
+		var z9: WarehouseZone = world_manager.get_zone(&"zone_09")
+		if z9 != null and is_instance_valid(z9) and player.global_position.z < z9.global_position.z + 2.0:
+			AudioManager.set_ambience(&"ambience_park")
+		else:
+			AudioManager.set_ambience(&"ambience_hum")
+
 	if not NetworkManager.is_online:
 		return
 	var held_lbl: String = ""
@@ -100,9 +132,9 @@ func _sync_remote_avatars() -> void:
 			var av := RemotePlayerAvatar.new()
 			av.name = "Peer_%d" % p_id
 			av.setup(p_id, pname, col)
+			_remote_root.add_child(av)
 			av.global_position = info.get("pos", Vector3(0.8, 0.05, -1.6))
 			av.target_pos = av.global_position
-			_remote_root.add_child(av)
 			_remote_avatars[p_id] = av
 		else:
 			(_remote_avatars[p_id] as RemotePlayerAvatar).setup(p_id, pname, col)

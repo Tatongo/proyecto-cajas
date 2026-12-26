@@ -30,6 +30,7 @@ extends Resource
 @export_group("Upgrades & Linking")
 @export var remodel_upgrade: UpgradeData
 @export var tool_upgrade: UpgradeData
+@export var staff_upgrade: UpgradeData
 @export var conveyor_upgrade: UpgradeData
 @export var agv_upgrade: UpgradeData
 @export var exit_gate_upgrade: UpgradeData

@@ -1,12 +1,16 @@
 extends Node
-## Pooled procedural SFX manager wired automatically to EventBus signals.
+## Pooled procedural SFX + seamless looping indoor/outdoor ambient bed manager wired to EventBus.
 
 const SFX_POOL_SIZE: int = 8
 
 var _streams: Dictionary = {}
+var _ambient_streams: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []
+var _ambient_player: AudioStreamPlayer = null
 var _next_idx: int = 0
 var _master_volume_linear: float = 0.75
+var _ambient_volume_linear: float = 0.45
+var _current_ambience: StringName = &""
 var _rng := RandomNumberGenerator.new()
 
 
@@ -19,7 +23,12 @@ func _ready() -> void:
 		p.bus = &"Master"
 		add_child(p)
 		_pool.append(p)
+	_ambient_player = AudioStreamPlayer.new()
+	_ambient_player.bus = &"Master"
+	add_child(_ambient_player)
 	set_master_volume_linear(_master_volume_linear)
+	set_ambient_volume_linear(_ambient_volume_linear)
+	set_ambience(&"ambience_hum")
 	_connect_events()
 
 
@@ -43,6 +52,18 @@ func _preload_streams() -> void:
 		if ResourceLoader.exists(path):
 			_streams[sname] = load(path)
 
+	var amb_names: Array[StringName] = [&"ambience_hum", &"ambience_park"]
+	for aname in amb_names:
+		var apath: String = "res://assets/audio/ambience/%s.wav" % String(aname)
+		if ResourceLoader.exists(apath):
+			var st: Resource = load(apath)
+			if st is AudioStreamWAV:
+				var wav := st as AudioStreamWAV
+				wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+				wav.loop_begin = 0
+				wav.loop_end = int(wav.data.size() / 2)
+			_ambient_streams[aname] = st
+
 
 func _connect_events() -> void:
 	EventBus.item_picked_up.connect(_on_item_picked_up)
@@ -65,6 +86,44 @@ func play_sfx(sfx_name: StringName, volume_db: float = -4.0, pitch_jitter: float
 	player.volume_db = volume_db
 	player.pitch_scale = 1.0 + _rng.randf_range(-pitch_jitter, pitch_jitter)
 	player.play()
+
+
+func set_ambience(track_name: StringName) -> void:
+	if _current_ambience == track_name and _ambient_player != null and _ambient_player.playing:
+		return
+	_current_ambience = track_name
+	if _ambient_player == null or not _ambient_streams.has(track_name):
+		return
+	_ambient_player.stream = _ambient_streams[track_name]
+	if _ambient_volume_linear > 0.01:
+		_ambient_player.volume_db = linear_to_db(_ambient_volume_linear) - 10.0
+		_ambient_player.play()
+	else:
+		_ambient_player.stop()
+
+
+func get_current_ambience() -> StringName:
+	return _current_ambience
+
+
+func has_ambience_track(track_name: StringName) -> bool:
+	return _ambient_streams.has(track_name)
+
+
+func set_ambient_volume_linear(linear_value: float) -> void:
+	_ambient_volume_linear = clampf(linear_value, 0.0, 1.0)
+	if _ambient_player == null:
+		return
+	if _ambient_volume_linear <= 0.01:
+		_ambient_player.stop()
+	else:
+		_ambient_player.volume_db = linear_to_db(_ambient_volume_linear) - 10.0
+		if _ambient_player.stream != null and not _ambient_player.playing:
+			_ambient_player.play()
+
+
+func get_ambient_volume_linear() -> float:
+	return _ambient_volume_linear
 
 
 func set_master_volume_linear(linear_value: float) -> void:
