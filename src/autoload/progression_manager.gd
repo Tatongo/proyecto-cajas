@@ -1,7 +1,7 @@
 extends Node
-## Tracks run_seed, 9 unlocked zones, 36 purchased upgrades, backlogs, 18 AGVs, and autosave.
+## Tracks run_seed, campaign_mode (Standard vs Titanic 6-10h), 9 zones, 36 upgrades, partial persistence, stats, and autosave.
 
-const VERSION_STRING: String = "0.6.1-alpha"
+const VERSION_STRING: String = "0.7.1-alpha"
 const TOTAL_ZONES: int = 9
 const TOTAL_UPGRADES: int = 36
 const MAX_AGVS: int = 18
@@ -35,23 +35,43 @@ const ZONE_SHORT: Dictionary = {
 	&"zone_09": "PK",
 }
 
-const GATE_HINT: Dictionary = {
-	&"zone_02": "Abrí el Portón SECTOR B ($300)",
-	&"zone_03": "Abrí SECTOR C — Frío ($1000)",
-	&"zone_04": "Abrí SECTOR D — E-Commerce ($2000)",
-	&"zone_05": "Abrí SECTOR E — Pesados ($3600)",
-	&"zone_06": "Abrí SECTOR F — Aduana ($6500)",
-	&"zone_07": "Abrí SECTOR G — Cross-Dock ($11000)",
-	&"zone_08": "Abrí SECTOR H — Robótico ($19500)",
-	&"zone_09": "Abrí el PARQUE EXTERIOR ($35000)",
+const GATE_BASE_COST: Dictionary = {
+	&"zone_02": 300,
+	&"zone_03": 1000,
+	&"zone_04": 2000,
+	&"zone_05": 3600,
+	&"zone_06": 6500,
+	&"zone_07": 11000,
+	&"zone_08": 19500,
+	&"zone_09": 35000,
+}
+
+const GATE_NAME: Dictionary = {
+	&"zone_02": "Portón SECTOR B",
+	&"zone_03": "SECTOR C — Frío",
+	&"zone_04": "SECTOR D — E-Commerce",
+	&"zone_05": "SECTOR E — Pesados",
+	&"zone_06": "SECTOR F — Aduana",
+	&"zone_07": "SECTOR G — Cross-Dock",
+	&"zone_08": "SECTOR H — Robótico",
+	&"zone_09": "PARQUE EXTERIOR",
 }
 
 var run_seed: int = 0
+var campaign_mode: StringName = &"standard"
 var zone_layouts: Dictionary = {}
 
 var unlocked_zones: Dictionary = {&"zone_01": true}
 var purchased_upgrades: Dictionary = {}
 var cleared_backlogs: Dictionary = {}
+var cleared_item_ids: Dictionary = {}
+var zone_partial_progress: Dictionary = {}
+var lifetime_stats: Dictionary = {
+	"trash_cleared": 0,
+	"packages_shipped": 0,
+	"manual_scans": 0,
+	"boxes_thrown": 0,
+}
 
 var heavy_speed_bonus: float = 0.0
 var lift_time_multiplier: float = 1.0
@@ -66,6 +86,59 @@ func ensure_run_seed(override_seed: int = 0) -> int:
 		rng.randomize()
 		run_seed = rng.randi_range(100000, 999999)
 	return run_seed
+
+
+func get_clutter_multiplier() -> int:
+	return 3 if campaign_mode == &"titanic" else 1
+
+
+func get_cost_multiplier() -> float:
+	return 2.8 if campaign_mode == &"titanic" else 1.0
+
+
+func get_upgrade_cost(upgrade: UpgradeData) -> int:
+	if upgrade == null:
+		return 0
+	return int(round(float(upgrade.cost) * get_cost_multiplier()))
+
+
+func set_campaign_mode(mode_id: StringName) -> void:
+	var clean_mode: StringName = &"titanic" if mode_id == &"titanic" else &"standard"
+	if campaign_mode == clean_mode:
+		return
+	campaign_mode = clean_mode
+	EventBus.campaign_mode_changed.emit(campaign_mode)
+	EventBus.automation_stats_changed.emit()
+
+
+func mark_item_cleared(pid: String) -> void:
+	if pid.is_empty():
+		return
+	if cleared_item_ids.has(pid):
+		return
+	cleared_item_ids[pid] = true
+
+
+func is_item_cleared(pid: String) -> bool:
+	return not pid.is_empty() and bool(cleared_item_ids.get(pid, false))
+
+
+func record_zone_progress(zone_id: StringName, trash_done: int, orders_done: int) -> void:
+	zone_partial_progress[String(zone_id)] = {
+		"trash_done": trash_done,
+		"orders_done": orders_done,
+	}
+
+
+func get_zone_progress(zone_id: StringName) -> Dictionary:
+	var raw: Variant = zone_partial_progress.get(String(zone_id), {})
+	if typeof(raw) == TYPE_DICTIONARY:
+		return raw
+	return {"trash_done": 0, "orders_done": 0}
+
+
+func increment_stat(key: String, delta: int = 1) -> void:
+	lifetime_stats[key] = int(lifetime_stats.get(key, 0)) + delta
 
 
 func has_upgrade(id: StringName) -> bool:
@@ -110,13 +183,14 @@ func can_purchase_upgrade(upgrade: UpgradeData) -> bool:
 	for req_id in upgrade.required_upgrades:
 		if not has_upgrade(req_id):
 			return false
-	return EconomyManager.can_afford(upgrade.cost)
+	return EconomyManager.can_afford(get_upgrade_cost(upgrade))
 
 
 func purchase_upgrade(upgrade: UpgradeData) -> bool:
 	if not can_purchase_upgrade(upgrade):
 		return false
-	if not EconomyManager.spend_money(upgrade.cost):
+	var final_cost: int = get_upgrade_cost(upgrade)
+	if not EconomyManager.spend_money(final_cost):
 		return false
 
 	purchased_upgrades[upgrade.id] = true
@@ -174,6 +248,7 @@ func get_automation_summary() -> Dictionary:
 	return {
 		"version": VERSION_STRING,
 		"run_seed": run_seed,
+		"campaign_mode": String(campaign_mode),
 		"upgrades_done": up_count,
 		"upgrades_total": TOTAL_UPGRADES,
 		"zones_open": zones_count,
@@ -181,6 +256,7 @@ func get_automation_summary() -> Dictionary:
 		"agv_count": get_active_agv_count(),
 		"agv_max": MAX_AGVS,
 		"completion_pct": pct,
+		"stats": lifetime_stats.duplicate(),
 	}
 
 
@@ -193,7 +269,10 @@ func get_next_objective_text() -> String:
 		if not is_backlog_cleared(zid):
 			return "Rescatá %s (basura y pendientes)" % String(ZONE_DISPLAY.get(zid, String(zid)))
 		if not is_zone_unlocked(next_zid):
-			return String(GATE_HINT.get(next_zid, "Abrí el siguiente portón"))
+			var base_cost: int = int(GATE_BASE_COST.get(next_zid, 0))
+			var scaled_cost: int = int(round(float(base_cost) * get_cost_multiplier()))
+			var gname: String = String(GATE_NAME.get(next_zid, String(next_zid)))
+			return "Abrí %s ($%d)" % [gname, scaled_cost]
 	if not has_upgrade(&"park_beautify") or not has_upgrade(&"park_express_hub") or not has_upgrade(&"park_robotics_hub"):
 		return "Automatizá y embellecé el Parque Industrial"
 	if purchased_upgrades.size() < TOTAL_UPGRADES:
@@ -201,10 +280,20 @@ func get_next_objective_text() -> String:
 	return "¡Parque Industrial (9 zonas) 100% automatizado! Subí al Mirador"
 
 
-func reset_progress(new_seed: int = 0) -> void:
+func reset_progress(new_seed: int = 0, keep_mode: bool = true) -> void:
 	unlocked_zones = {&"zone_01": true}
 	purchased_upgrades = {}
 	cleared_backlogs = {}
+	cleared_item_ids = {}
+	zone_partial_progress = {}
+	lifetime_stats = {
+		"trash_cleared": 0,
+		"packages_shipped": 0,
+		"manual_scans": 0,
+		"boxes_thrown": 0,
+	}
+	if not keep_mode:
+		campaign_mode = &"standard"
 	heavy_speed_bonus = 0.0
 	lift_time_multiplier = 1.0
 	run_seed = 0
@@ -215,9 +304,13 @@ func reset_progress(new_seed: int = 0) -> void:
 func get_save_dict() -> Dictionary:
 	return {
 		"run_seed": run_seed,
+		"campaign_mode": String(campaign_mode),
 		"unlocked_zones": _string_keys(unlocked_zones),
 		"purchased_upgrades": _string_keys(purchased_upgrades),
 		"cleared_backlogs": _string_keys(cleared_backlogs),
+		"cleared_item_ids": cleared_item_ids.duplicate(),
+		"zone_partial_progress": zone_partial_progress.duplicate(true),
+		"lifetime_stats": lifetime_stats.duplicate(),
 		"heavy_speed_bonus": heavy_speed_bonus,
 		"lift_time_multiplier": lift_time_multiplier,
 	}
@@ -229,9 +322,24 @@ func load_save_dict(data: Dictionary) -> void:
 		run_seed = loaded_seed
 	else:
 		ensure_run_seed(0)
+	var loaded_mode: String = String(data.get("campaign_mode", "standard"))
+	campaign_mode = &"titanic" if loaded_mode == "titanic" else &"standard"
 	unlocked_zones = _to_string_name_keys(data.get("unlocked_zones", {"zone_01": true}))
 	purchased_upgrades = _to_string_name_keys(data.get("purchased_upgrades", {}))
 	cleared_backlogs = _to_string_name_keys(data.get("cleared_backlogs", {}))
+	var raw_cleared: Variant = data.get("cleared_item_ids", {})
+	cleared_item_ids = (raw_cleared as Dictionary).duplicate() if typeof(raw_cleared) == TYPE_DICTIONARY else {}
+	var raw_prog: Variant = data.get("zone_partial_progress", {})
+	zone_partial_progress = (raw_prog as Dictionary).duplicate(true) if typeof(raw_prog) == TYPE_DICTIONARY else {}
+	var raw_stats: Variant = data.get("lifetime_stats", {})
+	if typeof(raw_stats) == TYPE_DICTIONARY:
+		var st: Dictionary = raw_stats
+		lifetime_stats = {
+			"trash_cleared": int(st.get("trash_cleared", 0)),
+			"packages_shipped": int(st.get("packages_shipped", 0)),
+			"manual_scans": int(st.get("manual_scans", 0)),
+			"boxes_thrown": int(st.get("boxes_thrown", 0)),
+		}
 	heavy_speed_bonus = float(data.get("heavy_speed_bonus", 0.0))
 	lift_time_multiplier = float(data.get("lift_time_multiplier", 1.0))
 	EventBus.automation_stats_changed.emit()

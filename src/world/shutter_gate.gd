@@ -65,9 +65,10 @@ func get_interaction_prompt(_player: Node) -> String:
 		return "Portón bloqueado"
 	if unlock_upgrade.requires_backlog_cleared and not ProgressionManager.is_backlog_cleared(unlock_upgrade.required_zone_id):
 		return "Portón %s — Limpiá el sector anterior primero" % gate_title
-	if not EconomyManager.can_afford(unlock_upgrade.cost):
-		return "Portón %s — $%d (faltan $%d)" % [gate_title, unlock_upgrade.cost, unlock_upgrade.cost - EconomyManager.money]
-	return "[E] Abrir Portón %s ($%d)" % [gate_title, unlock_upgrade.cost]
+	var scaled_cost: int = ProgressionManager.get_upgrade_cost(unlock_upgrade)
+	if not EconomyManager.can_afford(scaled_cost):
+		return "Portón %s — $%d (faltan $%d)" % [gate_title, scaled_cost, scaled_cost - EconomyManager.money]
+	return "[E] Abrir Portón %s ($%d)" % [gate_title, scaled_cost]
 
 
 func interact(_player: Node) -> void:
@@ -76,8 +77,9 @@ func interact(_player: Node) -> void:
 	if unlock_upgrade.requires_backlog_cleared and not ProgressionManager.is_backlog_cleared(unlock_upgrade.required_zone_id):
 		EventBus.hud_toast_requested.emit("Terminá el rescate del sector anterior para abrir %s." % gate_title)
 		return
-	if not EconomyManager.can_afford(unlock_upgrade.cost):
-		EventBus.hud_toast_requested.emit("Necesitás $%d para abrir %s." % [unlock_upgrade.cost, gate_title])
+	var scaled_cost: int = ProgressionManager.get_upgrade_cost(unlock_upgrade)
+	if not EconomyManager.can_afford(scaled_cost):
+		EventBus.hud_toast_requested.emit("Necesitás $%d para abrir %s." % [scaled_cost, gate_title])
 		return
 	if ProgressionManager.purchase_upgrade(unlock_upgrade):
 		_open_gate()

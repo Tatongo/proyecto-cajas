@@ -42,6 +42,7 @@ func interact(player: Node) -> void:
 		for item in batch:
 			var d: CarryableData = item.item_data
 			var z: StringName = item.zone_id
+			item.notify_consumed()
 			item.queue_free()
 			_award_trash(d, z)
 		return
@@ -57,6 +58,7 @@ func interact(player: Node) -> void:
 		return
 	var data: CarryableData = held.item_data
 	var item_zone: StringName = held.zone_id
+	held.notify_consumed()
 	player.consume_held_item()
 	_award_trash(data, item_zone)
 
@@ -71,6 +73,7 @@ func _on_drop_body_entered(body: Node3D) -> void:
 		return
 	var data: CarryableData = item.item_data
 	var item_zone: StringName = item.zone_id
+	item.notify_consumed()
 	item.queue_free()
 	_award_trash(data, item_zone)
 
@@ -78,5 +81,6 @@ func _on_drop_body_entered(body: Node3D) -> void:
 func _award_trash(data: CarryableData, item_zone: StringName) -> void:
 	var earned: int = EconomyManager.add_money(data.payout, false)
 	var target_zone: StringName = item_zone if item_zone != &"" else zone_id
+	ProgressionManager.increment_stat("trash_cleared", 1)
 	EventBus.trash_disposed.emit(earned, target_zone)
 	EventBus.hud_toast_requested.emit("+$%d Limpieza (%s)" % [earned, data.display_name])

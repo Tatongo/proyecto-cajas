@@ -8,6 +8,7 @@ extends StaticBody3D
 
 var carried_items: Array[CarryableItem] = []
 var is_pushed: bool = false
+var driver_peer_id: int = 0
 
 @onready var slot_markers: Array[Marker3D] = [
 	$Slots/Slot0,
@@ -34,6 +35,10 @@ func is_unlocked() -> bool:
 	return required_upgrade_id == &"" or ProgressionManager.has_upgrade(required_upgrade_id)
 
 
+func _get_unlock_cost() -> int:
+	return int(round(180.0 * ProgressionManager.get_cost_multiplier()))
+
+
 func get_item_count() -> int:
 	_prune_invalid()
 	return carried_items.size()
@@ -41,7 +46,10 @@ func get_item_count() -> int:
 
 func get_interaction_prompt(player: Node) -> String:
 	if not is_unlocked():
-		return "Zorra de carga — Comprá la mejora ($180) para usarla"
+		return "Zorra de carga — Comprá la mejora ($%d) para usarla" % _get_unlock_cost()
+	var local_peer: int = player.get("peer_id") if ("peer_id" in player) else 1
+	if driver_peer_id != 0 and driver_peer_id != local_peer:
+		return "Zorra en uso por otro jugador"
 	if is_pushed:
 		return "Zorra (%d/%d) — [G] Estacionar" % [get_item_count(), max_slots]
 	var held: CarryableItem = player.get_held_item() if player.has_method("get_held_item") else null
@@ -56,7 +64,10 @@ func get_interaction_prompt(player: Node) -> String:
 
 func interact(player: Node) -> void:
 	if not is_unlocked():
-		EventBus.hud_toast_requested.emit("Comprá 'Zorra / asistencia de carga' ($180) en el piso para usarla.")
+		EventBus.hud_toast_requested.emit("Comprá 'Zorra / asistencia de carga' ($%d) en el piso para usarla." % _get_unlock_cost())
+		return
+	var local_peer: int = player.get("peer_id") if ("peer_id" in player) else 1
+	if driver_peer_id != 0 and driver_peer_id != local_peer:
 		return
 	if is_pushed:
 		return
@@ -118,8 +129,9 @@ func extract_matching_items(kind: CarryableData.ItemKind) -> Array[CarryableItem
 	return matched
 
 
-func set_pushed_state(pushed: bool) -> void:
+func set_pushed_state(pushed: bool, peer_id: int = 1) -> void:
 	is_pushed = pushed
+	driver_peer_id = peer_id if pushed else 0
 	collision_layer = 0 if pushed else 5
 	_refresh_label()
 
@@ -148,5 +160,5 @@ func _refresh_label() -> void:
 		label_3d.text = "ZORRA (%d/%d)" % [get_item_count(), max_slots]
 		label_3d.modulate = Color(0.75, 1.0, 0.78, 1.0)
 	else:
-		label_3d.text = "ZORRA ($180)"
+		label_3d.text = "ZORRA ($%d)" % _get_unlock_cost()
 		label_3d.modulate = Color(1.0, 0.9, 0.7, 1.0)

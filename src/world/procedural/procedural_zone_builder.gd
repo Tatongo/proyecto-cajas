@@ -85,6 +85,8 @@ static func build_indoor_zone(zone_data: ZoneData, run_seed: int, world_origin: 
 		"shape_id": layout["shape_id"],
 		"shape_name": layout["shape_name"],
 		"area_m2": layout["area_m2"],
+		"world_origin": world_origin,
+		"rects": layout["rects"],
 		"exit_world_pos": world_origin + exit_local,
 		"min_x": layout["min_x"],
 		"max_x": layout["max_x"],
@@ -387,41 +389,70 @@ static func build_indoor_zone(zone_data: ZoneData, run_seed: int, world_origin: 
 		props_root.add_child(jack)
 		occupied[jc] = true
 
-	# 13. Exact-count randomized initial items (trash + loose + backlog)
+	# 12b. Elevated inter-zone transfer conveyor gantry connecting adjacent indoor halls
+	if zone_data.next_zone_id != &"" and zone_data.next_zone_id != &"zone_09":
+		_build_interzone_bridge(structure, exit_local, accent_mat)
+
+	# 13. Exact-count randomized initial items (scaled 3x in Titanic mode, skipping cleared persistent IDs deterministically)
+	var mult: int = ProgressionManager.get_clutter_multiplier()
 	var spawn_specs: Array[Dictionary] = []
-	for t_i in range(zone_data.initial_trash_count):
-		spawn_specs.append({"data": ITEM_TRASH, "backlog": false, "variant": t_i % 2, "tag": "Trash_%d" % (t_i + 1)})
-	for l_i in range(zone_data.initial_loose_count):
-		spawn_specs.append({"data": ITEM_LOOSE, "backlog": false, "variant": 0, "tag": "Loose_%d" % (l_i + 1)})
-	for b_i in range(zone_data.backlog_items.size()):
-		spawn_specs.append({"data": zone_data.backlog_items[b_i], "backlog": true, "variant": 0, "tag": "Backlog_%d" % (b_i + 1)})
+	var trash_seq: int = 0
+	var loose_seq: int = 0
+	var backlog_seq: int = 0
+	for _m in range(mult):
+		for t_i in range(zone_data.initial_trash_count):
+			trash_seq += 1
+			spawn_specs.append({"data": ITEM_TRASH, "backlog": false, "variant": trash_seq % 2, "tag": "Trash_%d" % trash_seq})
+		for l_i in range(zone_data.initial_loose_count):
+			loose_seq += 1
+			spawn_specs.append({"data": ITEM_LOOSE, "backlog": false, "variant": 0, "tag": "Loose_%d" % loose_seq})
+		for b_i in range(zone_data.backlog_items.size()):
+			backlog_seq += 1
+			spawn_specs.append({"data": zone_data.backlog_items[b_i], "backlog": true, "variant": 0, "tag": "Backlog_%d" % backlog_seq})
 	_shuffle_generic(spawn_specs, rng)
 
 	# Include corridor cells EXCEPT spawn clearance for clutter scattering so items feel organic
-	var clutter_cells: Array[Vector2i] = []
+	var base_clutter_cells: Array[Vector2i] = []
 	for key in cells.keys():
 		var c: Vector2i = key
 		if occupied.has(c):
 			continue
 		if c.y >= -1 and abs(c.x) <= 1:
 			continue
-		clutter_cells.append(c)
-	_shuffle_vec2i(clutter_cells, rng)
+		base_clutter_cells.append(c)
+	_shuffle_vec2i(base_clutter_cells, rng)
+	var clutter_cells: Array[Vector2i] = base_clutter_cells.duplicate()
+	var cycle_idx: int = 0
+	var quad_offsets: Array[Vector2] = [
+		Vector2(-0.42, -0.42), Vector2(0.42, -0.42), Vector2(-0.42, 0.42), Vector2(0.42, 0.42),
+	]
 
-	var fallback_idx: int = 0
 	for spec in spawn_specs:
 		var item_data: CarryableData = spec["data"]
 		if item_data == null:
 			continue
 		var cell: Vector2i
+		var qoff := Vector2.ZERO
 		if not clutter_cells.is_empty():
 			cell = clutter_cells.pop_back()
+		elif not base_clutter_cells.is_empty():
+			cell = base_clutter_cells[cycle_idx % base_clutter_cells.size()]
+			qoff = quad_offsets[(cycle_idx / maxi(1, base_clutter_cells.size()) + 1) % quad_offsets.size()]
+			cycle_idx += 1
 		else:
-			var keys: Array = cells.keys()
-			cell = keys[fallback_idx % keys.size()]
-			fallback_idx += 1
-		var pos: Vector3 = ZoneLayoutGenerator.cell_to_local(cell) + Vector3(rng.randf_range(-0.34, 0.34), 0.0, rng.randf_range(-0.34, 0.34))
+			cell = Vector2i(0, -3)
+
+		var pos: Vector3 = ZoneLayoutGenerator.cell_to_local(cell) + Vector3(
+			qoff.x + rng.randf_range(-0.22, 0.22),
+			0.0,
+			qoff.y + rng.randf_range(-0.22, 0.22)
+		)
 		var yaw: float = rng.randf_range(0.0, TAU)
+		var pid: String = "%s:%s" % [String(zone_data.id), String(spec["tag"])]
+
+		# Always consume RNG BEFORE checking cleared_item_ids so remaining items never shift on reload!
+		if ProgressionManager.is_item_cleared(pid):
+			continue
 
 		var drop_y: float = item_data.mesh_size.y * 0.5 + 0.08
 		if item_data.kind == CarryableData.ItemKind.SEALED_PACKAGE and item_data.size_tier >= CarryableData.SizeTier.HEAVY:
@@ -438,12 +469,36 @@ static func build_indoor_zone(zone_data: ZoneData, run_seed: int, world_origin: 
 		box.item_data = item_data
 		box.zone_id = zone_data.id
 		box.is_backlog_order = bool(spec["backlog"])
+		box.persistent_id = pid
 		box.visual_variant = int(spec["variant"])
 		box.position = Vector3(pos.x, drop_y, pos.z)
 		box.rotation.y = yaw
 		items_root.add_child(box)
 
 	return zone
+
+
+static func _build_interzone_bridge(parent: Node3D, exit_local: Vector3, accent_mat: Material) -> void:
+	var bx: float = exit_local.x
+	var bz: float = exit_local.z + 0.55
+	var gantry := Node3D.new()
+	gantry.name = "InterZoneTransferBridge"
+	parent.add_child(gantry)
+	_add_mesh_box(gantry, "Chute", Vector3(bx, 4.54, bz), Vector3(0.95, 0.22, 2.1), MAT_TRUSS)
+	_add_mesh_box(gantry, "BeltTop", Vector3(bx, 4.67, bz), Vector3(0.76, 0.06, 2.14), MAT_ASPHALT)
+	_add_mesh_box(gantry, "AccentL", Vector3(bx - 0.50, 4.58, bz), Vector3(0.06, 0.12, 2.12), accent_mat)
+	_add_mesh_box(gantry, "AccentR", Vector3(bx + 0.50, 4.58, bz), Vector3(0.06, 0.12, 2.12), accent_mat)
+	_add_mesh_box(gantry, "HangerL", Vector3(bx - 0.42, 4.92, bz + 0.55), Vector3(0.08, 0.58, 0.08), MAT_TRUSS)
+	_add_mesh_box(gantry, "HangerR", Vector3(bx + 0.42, 4.92, bz + 0.55), Vector3(0.08, 0.58, 0.08), MAT_TRUSS)
+	var b_lbl := Label3D.new()
+	b_lbl.position = Vector3(bx, 4.92, bz + 1.08)
+	b_lbl.text = "TRANSFER →"
+	b_lbl.font_size = 24
+	b_lbl.pixel_size = 0.004
+	b_lbl.modulate = Color(0.95, 0.92, 0.68, 1)
+	b_lbl.outline_size = 4
+	b_lbl.outline_modulate = Color(0.08, 0.1, 0.14, 0.95)
+	gantry.add_child(b_lbl)
 
 
 static func build_outdoor_park(zone_data: ZoneData, run_seed: int, world_origin: Vector3) -> WarehouseZone:
@@ -463,6 +518,8 @@ static func build_outdoor_park(zone_data: ZoneData, run_seed: int, world_origin:
 		"shape_id": layout["shape_id"],
 		"shape_name": layout["shape_name"],
 		"area_m2": layout["area_m2"],
+		"world_origin": world_origin,
+		"rects": layout["rects"],
 		"exit_world_pos": world_origin + Vector3(0.0, 0.0, -38.0),
 		"min_x": -13,
 		"max_x": 13,

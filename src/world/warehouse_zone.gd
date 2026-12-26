@@ -21,8 +21,9 @@ var _orders_done: int = 0
 func _ready() -> void:
 	if zone_data != null:
 		_zone_id = zone_data.id
-		_trash_total = zone_data.initial_trash_count
-		_orders_total = zone_data.initial_backlog_count
+		var mult: int = ProgressionManager.get_clutter_multiplier()
+		_trash_total = zone_data.initial_trash_count * mult
+		_orders_total = zone_data.initial_backlog_count * mult
 	EventBus.trash_disposed.connect(_on_trash_disposed)
 	EventBus.package_shipped.connect(_on_package_shipped)
 	EventBus.upgrade_purchased.connect(_on_upgrade_purchased)
@@ -52,11 +53,20 @@ func set_zone_lights_active(active: bool) -> void:
 
 
 func _sync_loaded_state() -> void:
+	if zone_data != null:
+		var mult: int = ProgressionManager.get_clutter_multiplier()
+		_trash_total = zone_data.initial_trash_count * mult
+		_orders_total = zone_data.initial_backlog_count * mult
 	if ProgressionManager.has_upgrade(remodel_upgrade_id):
 		_apply_remodel()
 	if ProgressionManager.is_backlog_cleared(_zone_id):
 		_trash_done = _trash_total
 		_orders_done = _orders_total
+		_emit_progress()
+	else:
+		var part: Dictionary = ProgressionManager.get_zone_progress(_zone_id)
+		_trash_done = mini(int(part.get("trash_done", 0)), _trash_total)
+		_orders_done = mini(int(part.get("orders_done", 0)), _orders_total)
 		_emit_progress()
 
 
@@ -64,6 +74,7 @@ func _on_trash_disposed(_payout: int, target_zone: StringName) -> void:
 	if target_zone != _zone_id:
 		return
 	_trash_done = mini(_trash_done + 1, _trash_total)
+	ProgressionManager.record_zone_progress(_zone_id, _trash_done, _orders_done)
 	_emit_progress()
 	_check_backlog_complete()
 
@@ -72,6 +83,7 @@ func _on_package_shipped(_payout: int, was_backlog: bool, target_zone: StringNam
 	if target_zone != _zone_id or not was_backlog:
 		return
 	_orders_done = mini(_orders_done + 1, _orders_total)
+	ProgressionManager.record_zone_progress(_zone_id, _trash_done, _orders_done)
 	_emit_progress()
 	_check_backlog_complete()
 

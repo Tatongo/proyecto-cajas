@@ -38,12 +38,12 @@ theme_override_constants/separation = 14
 [node name="Title" type="Label" parent="Overlay/Center/Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "PROYECTO CAJAS — v0.6.1 ALPHA"
+text = "PROYECTO CAJAS — v0.7.1 ALPHA"
 horizontal_alignment = 1
 
 [node name="StatsLabel" type="Label" parent="Overlay/Center/Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "Dinero: $0"
 horizontal_alignment = 1
 
@@ -71,35 +71,45 @@ horizontal_alignment = 2
 
 [node name="Buttons" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 7
 
 [node name="ResumeBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 text = "Continuar"
 
+[node name="MapBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "Ver Plano de 9 Zonas [M]"
+
+[node name="ModeBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "Reiniciar en Modo TITÁNICA (6-10h, 3x carga)"
+
 [node name="SaveBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 34)
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 text = "Guardar Partida"
 
 [node name="LoadBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 34)
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 text = "Cargar Partida"
 
 [node name="ResetBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 34)
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 text = "Nueva Partida (Nueva Semilla)"
 
 [node name="QuitBtn" type="Button" parent="Overlay/Center/Panel/Margin/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 34)
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 text = "Guardar y Salir"
 
 [node name="Legend" type="Label" parent="Overlay/Center/Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "WASD Mover | Shift Correr | E Interactuar | G/Click Der. Soltar | F Sellar/Sacar | Esc/Tab Menú"
+theme_override_font_sizes/font_size = 11
+text = "WASD Mover | E Usar | G/RMB Soltar/Lanzar | F Sellar | R Escáner | Q Ping | M Plano | Esc/Tab Menú"
 horizontal_alignment = 1

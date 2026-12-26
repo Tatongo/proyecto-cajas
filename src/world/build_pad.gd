@@ -26,9 +26,10 @@ func get_interaction_prompt(_player: Node) -> String:
 			return "%s (requiere mejora previa)" % upgrade_data.display_name
 	if upgrade_data.requires_backlog_cleared and not ProgressionManager.is_backlog_cleared(upgrade_data.required_zone_id):
 		return "%s (limpiá el sector primero)" % upgrade_data.display_name
-	if not EconomyManager.can_afford(upgrade_data.cost):
-		return "%s — $%d (te faltan $%d)" % [upgrade_data.display_name, upgrade_data.cost, upgrade_data.cost - EconomyManager.money]
-	return "[E] Comprar: %s ($%d)" % [upgrade_data.display_name, upgrade_data.cost]
+	var scaled_cost: int = ProgressionManager.get_upgrade_cost(upgrade_data)
+	if not EconomyManager.can_afford(scaled_cost):
+		return "%s — $%d (te faltan $%d)" % [upgrade_data.display_name, scaled_cost, scaled_cost - EconomyManager.money]
+	return "[E] Comprar: %s ($%d)" % [upgrade_data.display_name, scaled_cost]
 
 
 func interact(_player: Node) -> void:
@@ -39,8 +40,9 @@ func interact(_player: Node) -> void:
 	if upgrade_data.requires_backlog_cleared and not ProgressionManager.is_backlog_cleared(upgrade_data.required_zone_id):
 		EventBus.hud_toast_requested.emit("Primero terminá de limpiar y despachar este sector.")
 		return
-	if not EconomyManager.can_afford(upgrade_data.cost):
-		EventBus.hud_toast_requested.emit("Necesitás $%d para esta mejora." % upgrade_data.cost)
+	var scaled_cost: int = ProgressionManager.get_upgrade_cost(upgrade_data)
+	if not EconomyManager.can_afford(scaled_cost):
+		EventBus.hud_toast_requested.emit("Necesitás $%d para esta mejora." % scaled_cost)
 		return
 	ProgressionManager.purchase_upgrade(upgrade_data)
 
@@ -71,7 +73,8 @@ func _refresh_visuals() -> void:
 	visible = true
 	collision_layer = 4
 	var ready: bool = ProgressionManager.can_purchase_upgrade(upgrade_data)
-	label_3d.text = "%s\n$%d" % [upgrade_data.display_name.to_upper(), upgrade_data.cost]
+	var scaled_cost: int = ProgressionManager.get_upgrade_cost(upgrade_data)
+	label_3d.text = "%s\n$%d" % [upgrade_data.display_name.to_upper(), scaled_cost]
 	label_3d.modulate = Color(0.55, 1.0, 0.65, 1.0) if ready else Color(0.95, 0.88, 0.65, 1.0)
 	if pad_mesh.mesh != null and pad_mesh.mesh.material is StandardMaterial3D:
 		var mat: StandardMaterial3D = pad_mesh.mesh.material as StandardMaterial3D

@@ -1,8 +1,8 @@
 extends Node
-## JSON save/load persistence (v3) including economy, 9-zone progression, run_seed, and audio settings.
+## JSON save/load persistence (v4) supporting multi-session partial item clearing, campaign_mode, run_seed, economy, and audio.
 
 const SAVE_PATH: String = "user://save_data.json"
-const SAVE_VERSION: int = 3
+const SAVE_VERSION: int = 4
 
 
 func has_save() -> bool:
@@ -13,6 +13,7 @@ func save_game() -> Error:
 	var payload: Dictionary = {
 		"version": SAVE_VERSION,
 		"run_seed": ProgressionManager.run_seed,
+		"campaign_mode": String(ProgressionManager.campaign_mode),
 		"economy": EconomyManager.get_save_dict(),
 		"progression": ProgressionManager.get_save_dict(),
 		"settings": {
@@ -49,6 +50,8 @@ func load_game() -> Error:
 	var prog: Dictionary = dict.get("progression", {})
 	if not prog.has("run_seed") and dict.has("run_seed"):
 		prog["run_seed"] = dict["run_seed"]
+	if not prog.has("campaign_mode") and dict.has("campaign_mode"):
+		prog["campaign_mode"] = dict["campaign_mode"]
 	ProgressionManager.load_save_dict(prog)
 	var settings: Dictionary = dict.get("settings", {})
 	if settings.has("master_volume"):

@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Minimal crisp HUD displaying cash, dynamic 9-zone objective, seed/shape/area metadata, automation stats, and cart/item badge.
+## Minimal crisp HUD displaying cash, v0.7.1 mode/seed/stats, active objective, throw/lift bar, and cart/item badge.
 
 var _toast_tween: Tween
 
@@ -29,6 +29,7 @@ func _ready() -> void:
 	EventBus.backlog_cleared.connect(_on_backlog_cleared)
 	EventBus.zone_unlocked.connect(_on_zone_unlocked)
 	EventBus.automation_stats_changed.connect(_refresh_empire_hud)
+	EventBus.campaign_mode_changed.connect(_on_mode_changed)
 	EventBus.state_loaded.connect(_refresh_empire_hud)
 	EventBus.hud_toast_requested.connect(_show_toast)
 
@@ -38,8 +39,13 @@ func bind_player(player: PlayerController) -> void:
 		return
 	player.prompt_changed.connect(_on_prompt_changed)
 	player.lift_state_changed.connect(_on_lift_state_changed)
+	player.throw_charge_changed.connect(_on_lift_state_changed)
 	player.held_item_updated.connect(_on_held_item_updated)
 	player.cart_state_changed.connect(_on_cart_state_changed)
+
+
+func _on_mode_changed(_mode_id: StringName) -> void:
+	_refresh_empire_hud()
 
 
 func _update_money(new_amount: int, _delta: int) -> void:
@@ -55,7 +61,9 @@ func _refresh_empire_hud() -> void:
 	var shape_str: String = ""
 	if not lay.is_empty():
 		shape_str = " · %s (%d m²)" % [String(lay.get("shape_name", "")), int(round(float(lay.get("area_m2", 0.0))))]
-	stats_label.text = "v0.6.1 #%d | x%.2f | AGV %d/%d | %d%% | Z %d/%d" % [
+	var mode_badge: String = "TITÁN" if String(s["campaign_mode"]) == "titanic" else "STD"
+	stats_label.text = "v0.7.1 %s #%d | x%.2f | AGV %d/%d | %d%% | Z %d/%d" % [
+		mode_badge,
 		s["run_seed"],
 		EconomyManager.payout_multiplier,
 		s["agv_count"],

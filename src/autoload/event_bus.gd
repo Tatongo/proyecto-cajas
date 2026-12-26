@@ -1,5 +1,5 @@
 extends Node
-## Global signal hub decoupling gameplay, audio, UI, progression, and economy systems.
+## Global signal hub decoupling gameplay, audio, UI, progression, economy, and co-op systems.
 
 @warning_ignore("unused_signal")
 signal money_changed(new_amount: int, delta: int)
@@ -7,6 +7,8 @@ signal money_changed(new_amount: int, delta: int)
 signal item_picked_up(item: Node)
 @warning_ignore("unused_signal")
 signal item_dropped(item: Node)
+@warning_ignore("unused_signal")
+signal item_cleared(persistent_id: String)
 @warning_ignore("unused_signal")
 signal trash_disposed(payout: int, zone_id: StringName)
 @warning_ignore("unused_signal")
@@ -33,3 +35,9 @@ signal truck_departed(zone_id: StringName, bonus: int)
 signal automation_stats_changed()
 @warning_ignore("unused_signal")
 signal state_loaded()
+@warning_ignore("unused_signal")
+signal campaign_mode_changed(mode_id: StringName)
+@warning_ignore("unused_signal")
+signal ping_placed(world_pos: Vector3, label: String, peer_id: int)
+@warning_ignore("unused_signal")
+signal demand_event_changed(event_name: String, multiplier: float, time_left: float)

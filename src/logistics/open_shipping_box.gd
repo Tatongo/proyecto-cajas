@@ -43,6 +43,7 @@ func interact(player: Node) -> void:
 			EventBus.hud_toast_requested.emit("La caja está llena. Tocá [F] para sellarla.")
 			return
 		var product_color: Color = held.item_data.box_color
+		held.notify_consumed()
 		player.consume_held_item()
 		stored_count += 1
 		_spawn_preview_cube(product_color)

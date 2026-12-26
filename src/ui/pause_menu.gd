@@ -1,16 +1,19 @@
 class_name PauseMenu
 extends CanvasLayer
-## Management/Pause overlay opened with Esc or Tab showing v0.6.1 9-zone stats, seed, volume, and Save/Load.
+## Management/Pause overlay opened with Esc or Tab showing v0.7.1 stats, campaign mode switch, 9-zone map button, volume, and Save/Load v4.
 
 signal menu_closed
 
 var _player: PlayerController = null
+var _minimap: MinimapOverlay = null
 
 @onready var overlay: ColorRect = $Overlay
 @onready var stats_label: Label = $Overlay/Center/Panel/Margin/VBox/StatsLabel
 @onready var volume_slider: HSlider = $Overlay/Center/Panel/Margin/VBox/VolumeRow/VolumeSlider
 @onready var volume_value: Label = $Overlay/Center/Panel/Margin/VBox/VolumeRow/VolumeValue
 @onready var btn_resume: Button = $Overlay/Center/Panel/Margin/VBox/Buttons/ResumeBtn
+@onready var btn_map: Button = $Overlay/Center/Panel/Margin/VBox/Buttons/MapBtn
+@onready var btn_mode: Button = $Overlay/Center/Panel/Margin/VBox/Buttons/ModeBtn
 @onready var btn_save: Button = $Overlay/Center/Panel/Margin/VBox/Buttons/SaveBtn
 @onready var btn_load: Button = $Overlay/Center/Panel/Margin/VBox/Buttons/LoadBtn
 @onready var btn_reset: Button = $Overlay/Center/Panel/Margin/VBox/Buttons/ResetBtn
@@ -25,6 +28,8 @@ func _ready() -> void:
 
 	volume_slider.value_changed.connect(_on_volume_changed)
 	btn_resume.pressed.connect(close_menu)
+	btn_map.pressed.connect(_on_map_pressed)
+	btn_mode.pressed.connect(_on_mode_pressed)
 	btn_save.pressed.connect(_on_save_pressed)
 	btn_load.pressed.connect(_on_load_pressed)
 	btn_reset.pressed.connect(_on_reset_pressed)
@@ -35,7 +40,13 @@ func bind_player(player: PlayerController) -> void:
 	_player = player
 
 
+func bind_minimap(minimap: MinimapOverlay) -> void:
+	_minimap = minimap
+
+
 func _input(event: InputEvent) -> void:
+	if _minimap != null and _minimap.is_map_open():
+		return
 	if event.is_action_pressed(&"pause_mouse") or event.is_action_pressed(&"toggle_menu"):
 		if overlay.visible:
 			close_menu()
@@ -66,13 +77,19 @@ func close_menu() -> void:
 
 func _refresh_stats() -> void:
 	var s: Dictionary = ProgressionManager.get_automation_summary()
+	var st: Dictionary = s["stats"]
+	var mode_txt: String = "TITÁNICA (6-10h)" if String(s["campaign_mode"]) == "titanic" else "ESTÁNDAR"
+	var next_mode_txt: String = "ESTÁNDAR" if String(s["campaign_mode"]) == "titanic" else "TITÁNICA (6-10h, 3x carga)"
+	btn_mode.text = "Reiniciar en Modo %s" % next_mode_txt
 	var z1: Dictionary = ProgressionManager.zone_layouts.get(&"zone_01", {})
 	var z1_txt: String = "%s (%d m²)" % [String(z1.get("shape_name", "-")), int(round(float(z1.get("area_m2", 0.0))))] if not z1.is_empty() else "-"
 	stats_label.text = (
-		"Semilla #%d   |   G1: %s\n"
-		+ "Dinero: $%d   |   Total ganado: $%d   |   Mult.: x%.2f\n"
-		+ "Zonas: %d/%d   |   AGV: %d/%d   |   Mejoras: %d/%d (%d%%)"
+		"Modo: %s   |   Semilla #%d   |   G1: %s\n"
+		+ "Dinero: $%d   |   Total: $%d   |   Mult.: x%.2f\n"
+		+ "Zonas: %d/%d   |   AGV: %d/%d   |   Mejoras: %d/%d (%d%%)\n"
+		+ "Basura: %d  |  Envíos: %d  |  Escaneos: %d  |  Lanz.: %d"
 	) % [
+		mode_txt,
 		s["run_seed"],
 		z1_txt,
 		EconomyManager.money,
@@ -85,7 +102,29 @@ func _refresh_stats() -> void:
 		s["upgrades_done"],
 		s["upgrades_total"],
 		s["completion_pct"],
+		int(st.get("trash_cleared", 0)),
+		int(st.get("packages_shipped", 0)),
+		int(st.get("manual_scans", 0)),
+		int(st.get("boxes_thrown", 0)),
 	]
+
+
+func _on_map_pressed() -> void:
+	overlay.visible = false
+	if _minimap != null:
+		_minimap.open_map()
+	else:
+		get_tree().paused = false
+
+
+func _on_mode_pressed() -> void:
+	var target_mode: StringName = &"standard" if ProgressionManager.campaign_mode == &"titanic" else &"titanic"
+	SaveManager.reset_save()
+	EconomyManager.reset_progress()
+	ProgressionManager.set_campaign_mode(target_mode)
+	ProgressionManager.reset_progress(0, true)
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 
 func _on_volume_changed(val: float) -> void:
@@ -101,16 +140,17 @@ func _on_save_pressed() -> void:
 	var err: Error = SaveManager.save_game()
 	if err == OK:
 		AudioManager.play_sfx(&"cash_chime", -8.0, 0.0)
-		EventBus.hud_toast_requested.emit("Partida guardada correctamente (semilla #%d)." % ProgressionManager.run_seed)
+		EventBus.hud_toast_requested.emit("Partida guardada v4 (semilla #%d)." % ProgressionManager.run_seed)
 	else:
 		EventBus.hud_toast_requested.emit("Error al guardar partida.")
 
 
 func _on_load_pressed() -> void:
 	var prev_seed: int = ProgressionManager.run_seed
+	var prev_mode: StringName = ProgressionManager.campaign_mode
 	var err: Error = SaveManager.load_game()
 	if err == OK:
-		if ProgressionManager.run_seed != prev_seed:
+		if ProgressionManager.run_seed != prev_seed or ProgressionManager.campaign_mode != prev_mode:
 			get_tree().paused = false
 			get_tree().reload_current_scene()
 			return
@@ -124,7 +164,7 @@ func _on_load_pressed() -> void:
 func _on_reset_pressed() -> void:
 	SaveManager.reset_save()
 	EconomyManager.reset_progress()
-	ProgressionManager.reset_progress(0)
+	ProgressionManager.reset_progress(0, true)
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 

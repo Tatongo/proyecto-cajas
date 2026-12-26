@@ -1,12 +1,15 @@
 class_name PlayerController
 extends CharacterBody3D
-## First-person controller with weight-sensitive carrying, usable HandTruck pushing, and footsteps.
+## First-person controller with weight-sensitive carrying, charged throw, hand scanner [R],
+## 3D co-op ping [Q], usable HandTruck pushing, and MP-ready peer_id ownership.
 
 signal prompt_changed(prompt_text: String)
 signal lift_state_changed(progress: float, label: String)
+signal throw_charge_changed(progress: float, label: String)
 signal held_item_updated(item_name: String, weight_kg: float, is_slow: bool)
 signal cart_state_changed(is_pushing: bool, count: int, cap: int)
 
+@export var peer_id: int = 1
 @export var walk_speed: float = 4.6
 @export var sprint_speed: float = 6.9
 @export var jump_velocity: float = 4.6
@@ -19,6 +22,8 @@ var _bob_time: float = 0.0
 var _step_accum: float = 0.0
 var _base_camera_y: float = 0.0
 var _last_prompt: String = ""
+var _drop_held_time: float = 0.0
+var _is_charging_throw: bool = false
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
@@ -49,18 +54,125 @@ func _unhandled_input(event: InputEvent) -> void:
 		head.rotate_x(-motion.relative.y * mouse_sensitivity)
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-80.0), deg_to_rad(80.0))
 
+	if event.is_action_pressed(&"hand_scanner"):
+		try_manual_scan()
+
+	if event.is_action_pressed(&"coop_ping"):
+		place_coop_ping()
+
 	if event.is_action_pressed(&"drop_item"):
 		if is_pushing_cart():
 			stop_pushing_cart()
 		elif carry_component.has_item():
-			carry_component.drop_item(camera)
+			var held: CarryableItem = carry_component.held_item
+			if held.item_data != null and held.item_data.size_tier >= CarryableData.SizeTier.HEAVY:
+				carry_component.drop_item(camera, 1.4)
+			else:
+				_is_charging_throw = true
+				_drop_held_time = 0.0
+	elif event.is_action_released(&"drop_item") and _is_charging_throw:
+		_release_throw()
 
 
 func _physics_process(delta: float) -> void:
 	_apply_movement(delta)
+	_update_throw_charge(delta)
 	_update_pushed_cart(delta)
 	_update_interaction(delta)
 	_update_camera_feedback(delta)
+
+
+func _update_throw_charge(delta: float) -> void:
+	if not _is_charging_throw:
+		return
+	if not carry_component.has_item():
+		_is_charging_throw = false
+		_drop_held_time = 0.0
+		throw_charge_changed.emit(0.0, "")
+		return
+	_drop_held_time += delta
+	var ratio: float = clampf((_drop_held_time - 0.18) / 0.67, 0.0, 1.0)
+	if _drop_held_time >= 0.18:
+		throw_charge_changed.emit(ratio, "Lanzando (%d%%)..." % int(round(ratio * 100.0)))
+	if _drop_held_time >= 0.85:
+		_release_throw()
+
+
+func _release_throw() -> void:
+	_is_charging_throw = false
+	var held_t: float = _drop_held_time
+	_drop_held_time = 0.0
+	throw_charge_changed.emit(0.0, "")
+	if not carry_component.has_item():
+		return
+	var held: CarryableItem = carry_component.held_item
+	if held_t < 0.18 or held.item_data == null or held.item_data.size_tier >= CarryableData.SizeTier.HEAVY:
+		carry_component.drop_item(camera, 1.6)
+		return
+	var charge: float = clampf((held_t - 0.18) / 0.67, 0.0, 1.0)
+	var max_spd: float = 5.2 if held.item_data.size_tier == CarryableData.SizeTier.MEDIUM else 7.8
+	var throw_spd: float = lerpf(3.2, max_spd, charge)
+	carry_component.drop_item(camera, throw_spd)
+	ProgressionManager.increment_stat("boxes_thrown", 1)
+	AudioManager.play_sfx(&"pickup_light", -3.0, 0.12)
+
+
+func try_manual_scan() -> CarryableItem:
+	var origin: Vector3 = camera.global_position
+	var forward: Vector3 = -camera.global_basis.z.normalized()
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + forward * 3.4, 4)
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return null
+	var collider: Object = hit.get("collider")
+	if not (collider is CarryableItem):
+		return null
+	var item: CarryableItem = collider as CarryableItem
+	if item.item_data == null or item.item_data.kind != CarryableData.ItemKind.SEALED_PACKAGE:
+		EventBus.hud_toast_requested.emit("Solo se escanean paquetes sellados.")
+		return null
+	if item.mark_scanned(1.25):
+		ProgressionManager.increment_stat("manual_scans", 1)
+		EventBus.scanner_beeped.emit()
+		var extra: String = item.get_active_condition_tags()
+		EventBus.hud_toast_requested.emit("Escaneado: %s (+25%%) [%s]" % [item.item_data.display_name, extra])
+	else:
+		AudioManager.play_sfx(&"scanner_beep", -9.0, 0.0)
+		EventBus.hud_toast_requested.emit("%s ya escaneado (x%.2f)." % [item.item_data.display_name, item.scan_multiplier])
+	return item
+
+
+func place_coop_ping(custom_label: String = "") -> PingMarker:
+	var origin: Vector3 = camera.global_position
+	var forward: Vector3 = -camera.global_basis.z.normalized()
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + forward * 28.0, 5)
+	query.collide_with_bodies = true
+	query.collide_with_areas = true
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	var hit_pos: Vector3 = origin + forward * 8.0
+	var lbl: String = custom_label
+	if not hit.is_empty():
+		hit_pos = hit["position"]
+		if lbl.is_empty():
+			var col: Object = hit.get("collider")
+			if col is CarryableItem and (col as CarryableItem).item_data != null:
+				lbl = (col as CarryableItem).item_data.display_name.to_upper()
+			elif col is BuildPad and (col as BuildPad).upgrade_data != null:
+				lbl = "MEJORA"
+			else:
+				lbl = "¡ACÁ!"
+	elif lbl.is_empty():
+		lbl = "¡ACÁ!"
+
+	var marker := PingMarker.new()
+	marker.label_text = lbl
+	get_tree().current_scene.add_child(marker)
+	marker.global_position = hit_pos
+	AudioManager.play_sfx(&"scanner_beep", -9.0, 0.0)
+	EventBus.ping_placed.emit(hit_pos, lbl, peer_id)
+	return marker
 
 
 func _apply_movement(delta: float) -> void:
@@ -201,7 +313,7 @@ func start_pushing_cart(cart: HandTruck) -> void:
 	if cart == null or is_carrying_item() or is_pushing_cart():
 		return
 	pushed_cart = cart
-	pushed_cart.set_pushed_state(true)
+	pushed_cart.set_pushed_state(true, peer_id)
 	AudioManager.play_sfx(&"pickup_light", -4.0, 0.04)
 	cart_state_changed.emit(true, pushed_cart.get_item_count(), pushed_cart.max_slots)
 
@@ -209,7 +321,7 @@ func start_pushing_cart(cart: HandTruck) -> void:
 func stop_pushing_cart() -> void:
 	if not is_pushing_cart():
 		return
-	pushed_cart.set_pushed_state(false)
+	pushed_cart.set_pushed_state(false, 0)
 	pushed_cart = null
 	AudioManager.play_sfx(&"drop_box", -6.0, 0.05)
 	cart_state_changed.emit(false, 0, 3)

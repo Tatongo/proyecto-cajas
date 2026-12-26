@@ -72,14 +72,18 @@ func ship_item_direct(item: CarryableItem, silent_toast: bool = true) -> int:
 	var data: CarryableData = item.item_data
 	var was_backlog: bool = item.is_backlog_order
 	var item_zone: StringName = item.zone_id if item.zone_id != &"" else zone_id
+	var cond_tags: String = item.get_active_condition_tags()
 	var base_payout: int = _calc_base_for_dock(item)
+	item.notify_consumed()
 	item.queue_free()
 
 	var earned: int = EconomyManager.add_money(base_payout, true)
+	ProgressionManager.increment_stat("packages_shipped", 1)
 	EventBus.package_shipped.emit(earned, was_backlog, item_zone)
 	if not silent_toast:
 		var bonus_tag: String = " [EXPRESS x%.1f]" % express_bonus_multiplier if (only_express and data.zone_tag == CarryableData.ZoneTag.EXPRESS) else ""
-		EventBus.hud_toast_requested.emit("+$%d Despachado%s" % [earned, bonus_tag])
+		var extra: String = " (%s)" % cond_tags if not cond_tags.is_empty() else ""
+		EventBus.hud_toast_requested.emit("+$%d Despachado%s%s" % [earned, bonus_tag, extra])
 	return earned
 
 

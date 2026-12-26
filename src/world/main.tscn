@@ -1,10 +1,11 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/world/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://src/world/world_manager.gd" id="2_wm"]
 [ext_resource type="PackedScene" path="res://src/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://src/ui/hud.tscn" id="4_hud"]
 [ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="5_pause"]
+[ext_resource type="PackedScene" path="res://src/ui/minimap_overlay.tscn" id="6_map"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.46, 0.66, 0.88, 1)
@@ -49,3 +50,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -1.35)
 [node name="HUD" parent="." instance=ExtResource("4_hud")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("5_pause")]
+
+[node name="MinimapOverlay" parent="." instance=ExtResource("6_map")]

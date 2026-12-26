@@ -27,14 +27,14 @@ func _on_body_entered(body: Node3D) -> void:
 	if not is_powered or not (body is CarryableItem):
 		return
 	var item: CarryableItem = body
-	if item.is_carried or item.is_on_cart or item.is_scanned or item.item_data == null:
+	if item.is_carried or item.is_on_cart or item.scan_multiplier >= 1.34 or item.item_data == null:
 		return
 	if item.item_data.kind != CarryableData.ItemKind.SEALED_PACKAGE:
 		return
-	item.mark_scanned()
-	_flash_timer = 0.45
-	_set_led_color(Color(0.18, 0.96, 0.42, 1.0))
-	EventBus.scanner_beeped.emit()
+	if item.mark_scanned(1.35):
+		_flash_timer = 0.45
+		_set_led_color(Color(0.18, 0.96, 0.42, 1.0))
+		EventBus.scanner_beeped.emit()
 
 
 func _set_led_color(c: Color) -> void:
