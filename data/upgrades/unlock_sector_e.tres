@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"unlock_sector_e"
+display_name = "Abrir SECTOR E (Pesados)"
+description = "Abre la Nave de Carga Pesada (520 m²). Requiere rescatar Sector D."
+category = 3
+cost = 3600
+required_zone_id = &"zone_04"
+requires_backlog_cleared = true
+required_upgrades = Array[StringName]([])
+payout_bonus_add = 0.0
+heavy_speed_bonus_add = 0.0
+lift_time_multiplier = 1.0

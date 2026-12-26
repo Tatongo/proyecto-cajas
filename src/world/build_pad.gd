@@ -37,7 +37,7 @@ func interact(_player: Node) -> void:
 	if ProgressionManager.has_upgrade(upgrade_data.id):
 		return
 	if upgrade_data.requires_backlog_cleared and not ProgressionManager.is_backlog_cleared(upgrade_data.required_zone_id):
-		EventBus.hud_toast_requested.emit("Primero terminá de limpiar y despachar el Galpón 1.")
+		EventBus.hud_toast_requested.emit("Primero terminá de limpiar y despachar este sector.")
 		return
 	if not EconomyManager.can_afford(upgrade_data.cost):
 		EventBus.hud_toast_requested.emit("Necesitás $%d para esta mejora." % upgrade_data.cost)

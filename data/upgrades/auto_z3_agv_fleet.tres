@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"auto_z3_agv_fleet"
+display_name = "Flota AGV-04 y 05 (C)"
+description = "Dos robots refrigerados despachando sin detenerse."
+category = 2
+cost = 1700
+required_zone_id = &"zone_03"
+requires_backlog_cleared = false
+required_upgrades = Array[StringName]([&"auto_z3_conveyor"])
+payout_bonus_add = 0.0
+heavy_speed_bonus_add = 0.0
+lift_time_multiplier = 1.0

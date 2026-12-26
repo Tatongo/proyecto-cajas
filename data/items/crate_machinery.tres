@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CarryableData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/carryable_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"crate_machinery"
+display_name = "Maquinaria Pesada"
+kind = 2
+size_tier = 3
+zone_tag = 2
+weight_kg = 38.0
+pickup_time = 1.15
+speed_multiplier = 0.44
+allow_sprint = false
+allow_jump = false
+payout = 320
+is_fragile = false
+mesh_size = Vector3(1.02, 0.86, 0.96)
+box_color = Color(0.49, 0.36, 0.25, 1)
+label_color = Color(0.95, 0.46, 0.12, 1)

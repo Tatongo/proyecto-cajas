@@ -23,8 +23,20 @@ func _ready() -> void:
 	_closed_y = shutter_panel.position.y
 	if front_material != null and front_quad != null:
 		front_quad.material_override = front_material
-	if gate_label != null:
-		gate_label.text = gate_title
+		front_quad.visible = true
+		if gate_label != null:
+			gate_label.visible = false
+	elif gate_title != "SECTOR B":
+		if front_quad != null:
+			front_quad.visible = false
+		if gate_label != null:
+			gate_label.text = gate_title
+			gate_label.visible = true
+	else:
+		if front_quad != null:
+			front_quad.visible = true
+		if gate_label != null:
+			gate_label.visible = false
 	EventBus.backlog_cleared.connect(_on_state_changed)
 	EventBus.money_changed.connect(_on_money_changed)
 	EventBus.upgrade_purchased.connect(_on_upgrade_purchased)

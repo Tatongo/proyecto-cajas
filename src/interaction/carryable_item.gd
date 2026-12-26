@@ -11,7 +11,10 @@ const GLB_TRASH_CRUMPLED: PackedScene = preload("res://assets/models/trash_crump
 const MAT_CARDBOARD_PARCEL: Material = preload("res://assets/materials/mat_cardboard_parcel.tres")
 const MAT_EXPRESS_PARCEL: Material = preload("res://assets/materials/mat_express_parcel.tres")
 const MAT_FRAGILE_PARCEL: Material = preload("res://assets/materials/mat_fragile_parcel.tres")
+const MAT_COLD_PARCEL: Material = preload("res://assets/materials/mat_cold_parcel.tres")
+const MAT_CUSTOMS_PARCEL: Material = preload("res://assets/materials/mat_customs_parcel.tres")
 const MAT_WOOD_CRATE: Material = preload("res://assets/materials/mat_wood_crate.tres")
+const MAT_MACHINERY_CRATE: Material = preload("res://assets/materials/mat_machinery_crate.tres")
 const MAT_WOOD_PALLET: Material = preload("res://assets/materials/mat_wood_pallet.tres")
 const MAT_CARDBOARD_SCRAP: Material = preload("res://assets/materials/mat_cardboard_scrap.tres")
 const MAT_PAPER_CRUMPLED: Material = preload("res://assets/materials/mat_paper_crumpled.tres")
@@ -91,7 +94,8 @@ func _build_heavy_crate_visual() -> void:
 		item_data.mesh_size.z / base_sz.z
 	)
 	visual_root.add_child(inst)
-	_apply_material_to_tree(inst, MAT_WOOD_CRATE, 0)
+	var crate_mat: Material = MAT_MACHINERY_CRATE if item_data.id == &"crate_machinery" else MAT_WOOD_CRATE
+	_apply_material_to_tree(inst, crate_mat, 0)
 	_apply_material_to_tree(inst, MAT_WOOD_PALLET, 1)
 
 	label_strip.visible = true
@@ -115,6 +119,10 @@ func _build_parcel_visual() -> void:
 		body_mat = MAT_EXPRESS_PARCEL
 	elif item_data.zone_tag == CarryableData.ZoneTag.FRAGILE:
 		body_mat = MAT_FRAGILE_PARCEL
+	elif item_data.zone_tag == CarryableData.ZoneTag.COLD:
+		body_mat = MAT_COLD_PARCEL
+	elif item_data.zone_tag == CarryableData.ZoneTag.CUSTOMS:
+		body_mat = MAT_CUSTOMS_PARCEL
 	_apply_material_to_tree(inst, body_mat, 0)
 
 	label_strip.visible = true

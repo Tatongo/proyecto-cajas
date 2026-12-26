@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## Management/Pause overlay opened with Esc or Tab showing empire stats, volume, and Save/Load.
+## Management/Pause overlay opened with Esc or Tab showing v0.6.1 9-zone stats, seed, volume, and Save/Load.
 
 signal menu_closed
 
@@ -66,16 +66,22 @@ func close_menu() -> void:
 
 func _refresh_stats() -> void:
 	var s: Dictionary = ProgressionManager.get_automation_summary()
+	var z1: Dictionary = ProgressionManager.zone_layouts.get(&"zone_01", {})
+	var z1_txt: String = "%s (%d m²)" % [String(z1.get("shape_name", "-")), int(round(float(z1.get("area_m2", 0.0))))] if not z1.is_empty() else "-"
 	stats_label.text = (
-		"Dinero actual: $%d   |   Total ganado: $%d\n"
-		+ "Multiplicador de envíos: x%.2f   |   Robots AGV: %d\n"
-		+ "Zonas abiertas: %d/3   |   Mejoras: %d/%d (%d%%)"
+		"Semilla #%d   |   G1: %s\n"
+		+ "Dinero: $%d   |   Total ganado: $%d   |   Mult.: x%.2f\n"
+		+ "Zonas: %d/%d   |   AGV: %d/%d   |   Mejoras: %d/%d (%d%%)"
 	) % [
+		s["run_seed"],
+		z1_txt,
 		EconomyManager.money,
 		EconomyManager.total_earned,
 		EconomyManager.payout_multiplier,
-		s["agv_count"],
 		s["zones_open"],
+		s["zones_total"],
+		s["agv_count"],
+		s["agv_max"],
 		s["upgrades_done"],
 		s["upgrades_total"],
 		s["completion_pct"],
@@ -95,14 +101,19 @@ func _on_save_pressed() -> void:
 	var err: Error = SaveManager.save_game()
 	if err == OK:
 		AudioManager.play_sfx(&"cash_chime", -8.0, 0.0)
-		EventBus.hud_toast_requested.emit("Partida guardada correctamente.")
+		EventBus.hud_toast_requested.emit("Partida guardada correctamente (semilla #%d)." % ProgressionManager.run_seed)
 	else:
 		EventBus.hud_toast_requested.emit("Error al guardar partida.")
 
 
 func _on_load_pressed() -> void:
+	var prev_seed: int = ProgressionManager.run_seed
 	var err: Error = SaveManager.load_game()
 	if err == OK:
+		if ProgressionManager.run_seed != prev_seed:
+			get_tree().paused = false
+			get_tree().reload_current_scene()
+			return
 		_refresh_stats()
 		AudioManager.play_sfx(&"scanner_beep", -6.0, 0.0)
 		EventBus.hud_toast_requested.emit("Partida cargada.")
@@ -113,7 +124,7 @@ func _on_load_pressed() -> void:
 func _on_reset_pressed() -> void:
 	SaveManager.reset_save()
 	EconomyManager.reset_progress()
-	ProgressionManager.reset_progress()
+	ProgressionManager.reset_progress(0)
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 

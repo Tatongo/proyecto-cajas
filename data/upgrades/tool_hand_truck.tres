@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"tool_hand_truck"
 display_name = "Zorra / asistencia de carga"
-description = "Reduce el esfuerzo para levantar cajas pesadas y te permite caminar mucho más rápido cargándolas."
+description = "Habilita la zorra física (3 cajas) y alivia el esfuerzo en cargas pesadas."
 category = 0
 cost = 180
 required_zone_id = &"zone_01"

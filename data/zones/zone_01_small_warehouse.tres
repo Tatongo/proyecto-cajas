@@ -1,13 +1,40 @@
-[gd_resource type="Resource" script_class="ZoneData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ZoneData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/data_types/zone_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/items/parcel_small_a.tres" id="2_res"]
+[ext_resource type="Resource" path="res://data/items/parcel_medium_b.tres" id="3_res"]
+[ext_resource type="Resource" path="res://data/items/crate_heavy.tres" id="4_res"]
+[ext_resource type="Resource" path="res://data/upgrades/remodel_lights_floor.tres" id="5_res"]
+[ext_resource type="Resource" path="res://data/upgrades/tool_hand_truck.tres" id="6_res"]
+[ext_resource type="Resource" path="res://data/upgrades/auto_z1_conveyor.tres" id="7_res"]
+[ext_resource type="Resource" path="res://data/upgrades/auto_z1_agv.tres" id="8_res"]
+[ext_resource type="Resource" path="res://data/upgrades/unlock_sector_b.tres" id="9_res"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"zone_01"
-display_name = "Galpón 1 — Rescate"
+zone_index = 0
+short_tag = "G1"
+display_name = "Galpón 1 — Rescate Inicial"
 unlock_cost = 0
-initial_trash_count = 6
-initial_backlog_count = 4
-order_spawn_interval = 9.0
+target_area_m2 = 168.0
+is_outdoor_park = false
+accent_color = Color(0.86, 0.44, 0.16, 1)
 unlocked_by_default = true
+initial_trash_count = 6
+initial_loose_count = 3
+initial_backlog_count = 4
+order_spawn_interval = 8.5
+backlog_items = Array[CarryableData]([ExtResource("2_res"), ExtResource("2_res"), ExtResource("3_res"), ExtResource("4_res")])
+spawn_pool = Array[CarryableData]([ExtResource("2_res"), ExtResource("3_res"), ExtResource("4_res")])
+has_hand_truck = true
+has_sorter_express = false
+agv_count = 1
+agv_start_number = 1
+remodel_upgrade = ExtResource("5_res")
+tool_upgrade = ExtResource("6_res")
+conveyor_upgrade = ExtResource("7_res")
+agv_upgrade = ExtResource("8_res")
+exit_gate_upgrade = ExtResource("9_res")
+next_zone_id = &"zone_02"
+exit_gate_title = "SECTOR B"

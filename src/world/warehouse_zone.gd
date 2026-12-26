@@ -1,12 +1,15 @@
 class_name WarehouseZone
 extends Node3D
-## Tracks a zone's bankrupt rescue backlog and applies visual remodel upgrades.
+## Tracks a zone's bankrupt rescue backlog, applies multi-slab remodel upgrades, and manages lighting.
 
 @export var zone_data: ZoneData
 @export var remodel_upgrade_id: StringName = &"remodel_lights_floor"
 @export var clean_floor_material: Material
 @export var floor_mesh_path: NodePath
 @export var lights_group_path: NodePath
+
+var remodel_floor_meshes: Array[MeshInstance3D] = []
+var layout_info: Dictionary = {}
 
 var _zone_id: StringName = &"zone_01"
 var _trash_total: int = 0
@@ -26,6 +29,26 @@ func _ready() -> void:
 	EventBus.state_loaded.connect(_sync_loaded_state)
 	call_deferred("_emit_progress")
 	_sync_loaded_state()
+
+
+func get_backlog_counts() -> Dictionary:
+	return {
+		"trash_done": _trash_done,
+		"trash_total": _trash_total,
+		"orders_done": _orders_done,
+		"orders_total": _orders_total,
+	}
+
+
+func set_zone_lights_active(active: bool) -> void:
+	if lights_group_path.is_empty():
+		return
+	var lights_root: Node = get_node_or_null(lights_group_path)
+	if lights_root == null:
+		return
+	for child in lights_root.get_children():
+		if child is OmniLight3D:
+			(child as OmniLight3D).visible = active
 
 
 func _sync_loaded_state() -> void:
@@ -63,15 +86,21 @@ func _emit_progress() -> void:
 
 
 func _check_backlog_complete() -> void:
+	if _trash_total == 0 and _orders_total == 0:
+		return
 	if _trash_done >= _trash_total and _orders_done >= _orders_total:
 		ProgressionManager.mark_backlog_cleared(_zone_id)
 
 
 func _apply_remodel() -> void:
-	if not floor_mesh_path.is_empty() and clean_floor_material != null:
-		var floor_mesh: MeshInstance3D = get_node_or_null(floor_mesh_path) as MeshInstance3D
-		if floor_mesh != null:
-			floor_mesh.material_override = clean_floor_material
+	if clean_floor_material != null:
+		if not floor_mesh_path.is_empty():
+			var floor_mesh: MeshInstance3D = get_node_or_null(floor_mesh_path) as MeshInstance3D
+			if floor_mesh != null:
+				floor_mesh.material_override = clean_floor_material
+		for fm in remodel_floor_meshes:
+			if is_instance_valid(fm):
+				fm.material_override = clean_floor_material
 
 	if not lights_group_path.is_empty():
 		var lights_root: Node = get_node_or_null(lights_group_path)
@@ -79,6 +108,6 @@ func _apply_remodel() -> void:
 			for child in lights_root.get_children():
 				if child is OmniLight3D:
 					var light: OmniLight3D = child
-					light.light_color = Color(1.0, 0.98, 0.93, 1.0)
+					light.light_color = Color(1.0, 0.98, 0.94, 1.0)
 					light.light_energy = 1.45
-					light.omni_range = 12.5
+					light.omni_range = 14.0

@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"auto_z1_agv"
 display_name = "Robot AGV-01 (G1)"
-description = "Despliega un robot autónomo que recoge cajas y las despacha solo en el Galpón 1."
+description = "Despliega un robot autónomo que recoge y despacha paquetes en Galpón 1."
 category = 2
 cost = 320
 required_zone_id = &"zone_01"

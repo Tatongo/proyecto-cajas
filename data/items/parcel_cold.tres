@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CarryableData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/carryable_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"parcel_cold"
+display_name = "Paquete Refrigerado"
+kind = 2
+size_tier = 1
+zone_tag = 5
+weight_kg = 6.5
+pickup_time = 0.18
+speed_multiplier = 0.88
+allow_sprint = true
+allow_jump = true
+payout = 110
+is_fragile = false
+mesh_size = Vector3(0.52, 0.42, 0.46)
+box_color = Color(0.91, 0.95, 0.98, 1)
+label_color = Color(0.22, 0.74, 0.96, 1)

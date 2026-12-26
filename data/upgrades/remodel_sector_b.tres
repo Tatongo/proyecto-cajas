@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"remodel_sector_b"
 display_name = "Renovar Sector B"
-description = "Piso epoxi brillante y LEDs de alta potencia en la Nave Central (+30% ganancias)."
+description = "Piso epoxi brillante y LEDs en Nave Central (+30% ganancias)."
 category = 1
 cost = 450
 required_zone_id = &"zone_02"

@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"unlock_sector_b"
 display_name = "Abrir Portón SECTOR B"
-description = "Habilita el acceso a la Nave Central (Sector B). Requiere haber limpiado y despachado el Galpón 1."
+description = "Abre la Nave Central (360 m²). Requiere rescatar Galpón 1."
 category = 3
 cost = 300
 required_zone_id = &"zone_01"

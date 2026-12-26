@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"auto_z2_sorter_line"
 display_name = "Línea Clasificadora (Sector B)"
-description = "Cinta doble con escáner láser y desviador automático que separa los envíos EXPRESS."
+description = "Cinta con escáner láser y desviador automático para envíos EXPRESS."
 category = 2
 cost = 600
 required_zone_id = &"zone_02"

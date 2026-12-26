@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"auto_z2_agv_fleet"
 display_name = "Flota AGV-02 y 03 (Sector B)"
-description = "Dos robots autónomos que despachan automáticamente las cajas pesadas y frágiles."
+description = "Dos robots autónomos para cargas pesadas y frágiles."
 category = 2
 cost = 850
 required_zone_id = &"zone_02"

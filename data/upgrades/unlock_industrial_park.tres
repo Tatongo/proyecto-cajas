@@ -6,10 +6,10 @@
 script = ExtResource("1_script")
 id = &"unlock_industrial_park"
 display_name = "Abrir PARQUE EXTERIOR"
-description = "Levanta el portón trasero al Parque Industrial con dos naves exteriores y Mirador."
+description = "Levanta el portón final al Parque Industrial (1976 m²)."
 category = 3
-cost = 1200
-required_zone_id = &"zone_02"
+cost = 35000
+required_zone_id = &"zone_08"
 requires_backlog_cleared = true
 required_upgrades = Array[StringName]([])
 payout_bonus_add = 0.0

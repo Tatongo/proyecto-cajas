@@ -22,6 +22,8 @@ enum ZoneTag {
 	ZONE_B = 2,
 	EXPRESS = 3,
 	FRAGILE = 4,
+	COLD = 5,
+	CUSTOMS = 6,
 }
 
 @export var id: StringName = &""

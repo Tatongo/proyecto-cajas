@@ -1,8 +1,8 @@
 extends Node
-## JSON save/load persistence for economy, progression, and audio settings.
+## JSON save/load persistence (v3) including economy, 9-zone progression, run_seed, and audio settings.
 
 const SAVE_PATH: String = "user://save_data.json"
-const SAVE_VERSION: int = 2
+const SAVE_VERSION: int = 3
 
 
 func has_save() -> bool:
@@ -12,6 +12,7 @@ func has_save() -> bool:
 func save_game() -> Error:
 	var payload: Dictionary = {
 		"version": SAVE_VERSION,
+		"run_seed": ProgressionManager.run_seed,
 		"economy": EconomyManager.get_save_dict(),
 		"progression": ProgressionManager.get_save_dict(),
 		"settings": {
@@ -45,7 +46,10 @@ func load_game() -> Error:
 
 	var dict: Dictionary = data
 	EconomyManager.load_save_dict(dict.get("economy", {}))
-	ProgressionManager.load_save_dict(dict.get("progression", {}))
+	var prog: Dictionary = dict.get("progression", {})
+	if not prog.has("run_seed") and dict.has("run_seed"):
+		prog["run_seed"] = dict["run_seed"]
+	ProgressionManager.load_save_dict(prog)
 	var settings: Dictionary = dict.get("settings", {})
 	if settings.has("master_volume"):
 		AudioManager.set_master_volume_linear(float(settings["master_volume"]))

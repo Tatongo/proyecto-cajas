@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"auto_z1_conveyor"
 display_name = "Cinta + Escáner Láser (G1)"
-description = "Instala una cinta motorizada y un arco escáner que suma +35% a cada paquete que cruza."
+description = "Instala cinta motorizada y arco láser (+35% por paquete escaneado)."
 category = 2
 cost = 220
 required_zone_id = &"zone_01"

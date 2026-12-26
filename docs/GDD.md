@@ -1,73 +1,40 @@
-# Game Design Document (GDD) — Proyecto Cajas
+# Game Design Document (GDD) — Proyecto Cajas (v0.6.1 Alpha)
 
 ## 1. Visión y Fantasía
 
-**Proyecto Cajas** es un juego **incremental 3D en primera persona** (Godot 4.8) sobre rescatar una empresa logística en quiebra.
+**Proyecto Cajas** es un juego **incremental 3D en primera persona** (Godot 4.8) sobre rescatar una empresa logística en quiebra y transformarla en un complejo de **9 sectores continuos** completamente automatizado.
 
-El jugador arranca dentro de un **galpón chico y hecho un desastre**, lleno de cartones rotos, ítems sueltos y envíos atrasados. No hay magia ni menús planos que resuelvan todo desde el inicio: **limpiás y cargás cada cosa con tus propias manos**. Con el dinero que ganás, remodelás cada depósito, comprás la **zorra física de 3 cajas**, instalás **automatización física real** (cintas, escáner láser, desviador y flota AGV), y abrís portones enrollables hacia el **Sector B** y el **Parque Industrial exterior** hasta contemplar toda la operación desde la **Torre de Control / Mirador**.
-
----
-
-## 2. Loop de Juego Completo
-
-1. **Etapa de Rescate (Galpón 1 — Quiebra):**
-   - Tirar basura y cartones rotos al contenedor verde (`TrashBin`).
-   - Embalar ítems sueltos dentro de cajas abiertas (`OpenShippingBox`) y sellarlas con `F`.
-   - Levantar y despachar los paquetes atrasados (`is_backlog_order = true`) en la `Zona de Despacho`.
-2. **Operación y Automatización del Galpón 1:**
-   - Renovás piso epoxi/LEDs (`+25%`), desbloqueás la **zorra física** (3 cajas por viaje, velocidad `100%`), instalás **cinta + escáner láser** (`+35%` por paquete escaneado) y desplegás **`AGV-01`**.
-3. **Expansión — Sector B (Nave Central 20m × 22m):**
-   - Al limpiar el Galpón 1 y abrir el portón `SECTOR B`, encontrás una nave más grande también sucia (8 basuras, 6 envíos atrasados incluyendo **Express**, **Frágil** y **Pallet Pesado**).
-   - Remodelás el Sector B (`+30%`), activás la **línea clasificadora con desviador** (separa `EXPRESS` hacia el muelle `x1.5`) y sumás la flota **`AGV-02/03`**.
-4. **Parque Industrial Exterior y Mirador:**
-   - Al abrir `PARQUE EXTERIOR`, accedés al patio asfaltado con dos naves especializadas (**Nave Express** y **Centro Robótico**).
-   - Embellecés el patio (árboles, canteros, cartel monumental y alumbrado, `+25%`), encendés la **Nave Express** (`+35%`, cinta + escáner + camión `EXPRESS`) y el **Centro Robótico** (`+50%`, `AGV-04/05` + camión `CARGA`).
-   - Subís por la rampa a la **Torre de Control / Mirador** para consultar el resumen global y admirar los 5 AGVs, cintas y camiones funcionando solos.
+Cada partida usa una **semilla determinista (`run_seed`)**: la **superficie exacta (`m²`)** y las **cantidades de basura/ítems/envíos** se mantienen fijas por balanceo, pero las **formas y medidas** de los galpones (`Rectángulo`, `Ancho`, `Forma L-Izq`, `Forma L-Der`, `Forma T`, `Alas Dobles`, `Escalonado Z`) y la **ubicación/orden inicial** de estaciones, racks y objetos cambian semi-aleatoriamente en cada nueva partida.
 
 ---
 
-## 3. Reglas Físicas y Táctiles de Carga
+## 2. Las 9 Zonas (Superficie Fija + Forma Semi-Aleatoria)
 
-- **Capacidad inicial de 1 solo objeto en mano:** No se puede levantar nada más hasta soltar el ítem, tirarlo al contenedor, guardarlo en una caja abierta o cargarlo en la zorra.
-- **Zorra física (`HandTruck`):** Tras comprarla (`$180`), permite apilar hasta **3 cajas** (`F`), empujarlas a velocidad normal (`E`), estacionar (`G`) y despachar o descartar todo el lote de un toque.
-- **Categorías (`CarryableData`):**
-  - `TRASH` (Basura): va al contenedor verde (`$5` c/u).
-  - `LOOSE_PRODUCT` (Producto suelto): entra en `OpenShippingBox`.
-  - `SEALED_PACKAGE` (Paquete sellado): listo para despachar en `ShippingDock` (también acepta `EXPRESS`, `FRÁGIL` y `PALLET PESADO`).
-- **Esfuerzo y peso (`SizeTier`):**
-  - `SMALL`: agarre instantáneo, movilidad casi intacta.
-  - `MEDIUM`: breve tiempo de levantamiento, leve reducción de velocidad.
-  - `HEAVY` / `BULKY`: requiere mantener `E`, caminata lenta, sin sprint ni salto; las mejoras de zorra alivian el esfuerzo y la velocidad.
+| # | ID | Sector | Área fija | Basura | Sueltos | Backlog | AGVs | Especial |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| 1 | `zone_01` | Galpón 1 — Rescate Inicial | `168 m²` | 6 | 3 | 4 | 1 (`AGV-01`) | Zorra física (3 cajas) |
+| 2 | `zone_02` | Sector B — Nave Central | `360 m²` | 8 | 0 | 6 | 2 (`AGV-02..03`) | Desviador `EXPRESS x1.5` |
+| 3 | `zone_03` | Sector C — Cadena de Frío | `400 m²` | 8 | 0 | 6 | 2 (`AGV-04..05`) | `Paquete Refrigerado` (`FRÍO -18°C`) |
+| 4 | `zone_04` | Sector D — Taller E-Commerce | `440 m²` | 10 | 4 | 7 | 2 (`AGV-06..07`) | Mesa de embalaje + envíos mixtos |
+| 5 | `zone_05` | Sector E — Carga Pesada | `520 m²` | 10 | 0 | 8 | 2 (`AGV-08..09`) | `Maquinaria Pesada` (`38 kg`) + asistencia |
+| 6 | `zone_06` | Sector F — Aduana y Devoluciones | `560 m²` | 12 | 0 | 8 | 2 (`AGV-10..11`) | `Carga de Aduana` |
+| 7 | `zone_07` | Sector G — Cross-Docking Express | `640 m²` | 12 | 0 | 9 | 2 (`AGV-12..13`) | Desviador `EXPRESS x1.5` |
+| 8 | `zone_08` | Sector H — Mega Centro Robótico | `720 m²` | 14 | 0 | 10 | 3 (`AGV-14..16`) | Desviador `EXPRESS` + trío AGV |
+| 9 | `zone_09` | Parque Industrial Exterior | `1976 m²` | 0 | 0 | 0 | 2 (`AGV-17..18`) | 3 variantes (`CLASSIC/MIRRORED/STAGGERED`), 2 camiones y Mirador |
 
----
-
-## 4. Economía y las 12 Mejoras (`data/upgrades/*.tres`)
-
-| Zona | Mejora | Costo | Efecto |
-| :--- | :--- | ---: | :--- |
-| Galpón 1 | Renovar piso y luces LED | `$120` | Epoxi limpio + LEDs (`+25%` ganancias) |
-| Galpón 1 | Zorra / asistencia de carga | `$180` | Desbloquea `HandTruck` (3 cajas) y alivia cargas pesadas |
-| Galpón 1 | Cinta + Escáner Láser (G1) | `$220` | Cinta motorizada + arco láser (`+35%` por paquete escaneado) |
-| Galpón 1 | Robot AGV-01 (G1) | `$320` | 1 robot autónomo en Galpón 1 (requiere Cinta G1) |
-| Galpón 1 | Abrir Portón SECTOR B | `$300` | Abre la Nave Central (requiere backlog G1 limpio) |
-| Sector B | Renovar Sector B | `$450` | Epoxi + LEDs en Nave Central (`+30%` ganancias) |
-| Sector B | Línea Clasificadora (Sector B) | `$600` | Cinta doble + escáner + desviador hacia muelle Express `x1.5` |
-| Sector B | Flota AGV-02 y 03 (Sector B) | `$850` | 2 robots autónomos (requiere Línea Clasificadora) |
-| Sector B | Abrir PARQUE EXTERIOR | `$1200` | Levanta portón trasero al Parque Industrial |
-| Parque | Parque Verde y Señalética | `$1000` | 8 árboles en canteros y cartel monumental (`+25%` ganancias) |
-| Parque | Activar Nave Express + Camión | `$1500` | Cinta/escáner Express + camión automático (`+35%` ganancias) |
-| Parque | Activar Centro Robótico + Camión | `$2200` | `AGV-04/05` + camión pesado (`+50%` ganancias) |
-
-*(Multiplicador máximo con todo desbloqueado: `x2.65`, 5 AGVs activos, 2 camiones con bonus de lote de `$180`/`$250` antes de multiplicador. Todo vive en `.tres` dentro de `data/`.)*
+**Totales de campaña v0.6.1:** **9 zonas**, **36 mejoras**, **11 tipos de ítems**, **18 robots AGV** y **2 camiones** `CAJAS LOGÍSTICA`.
 
 ---
 
-## 5. Espacio para Sumar Más (Ideas Futuras)
+## 3. Loop y Físicas de Carga
 
-- [ ] **Escáner de mano:** escanear etiquetas manualmente antes del arco automático.
-- [ ] **Paquetes refrigerados y SLA estricto** con contador regresivo en Express.
-- [ ] **Autoelevador / transpaleta conducible** para pallets múltiples.
-- [ ] **Cintas elevadas entre galpones** para conectar físicamente G1 ↔ Sector B ↔ Parque.
-- [ ] **Eventos de demanda:** *Hot Sale / Cyber Monday / Fiestas* con multiplicadores temporales.
-- [ ] **Operarios NPC** contratables y segundo parque industrial (prestigio).
-- [ ] **Audio ambiente industrial** (zumbido fluorescente inicial → silencio limpio).
+- **1 objeto por vez a mano** (con tiempo de levante y lentitud según peso en `CarryableData`), hasta desbloquear la **zorra física** (`HandTruck`, 3 cajas, velocidad `100%`, despacho/descarte en lote).
+- **11 tipos de ítems (`data/items/*.tres`):** `trash_cardboard`, `loose_item_small`, `parcel_small_a`, `parcel_medium_b`, `crate_heavy`, `parcel_express`, `parcel_fragile`, `crate_pallet_heavy`, `parcel_cold` (`$110`), `parcel_customs` (`$220`) y `crate_machinery` (`$320`, `38 kg`).
+- **Automatización física:** `ConveyorBelt` + `AutoScanner` (`+35%` por paquete escaneado) + `SorterDiverter` (`EXPRESS x1.5`) + flota `AGVRobot` + `DeliveryTruck` con bonus por lote.
+- **Rejugabilidad por semilla:** cada `"Nueva Partida (Nueva Semilla)"` genera otro complejo completo conservando la misma área total (`5784 m²`) y exactas cantidades de balanceo.
+
+---
+
+## 4. Roadmap Completo
+
+Ver el desglose detallado de **v0.5 Alpha → v0.6.x → v0.7.x → v0.8.x → v0.9.x → v1.0.0** en [`docs/ROADMAP.md`](ROADMAP.md).

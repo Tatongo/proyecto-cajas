@@ -1,42 +1,45 @@
-# Hoja de Ruta — Proyecto Cajas
+# Hoja de Ruta — Proyecto Cajas (0.5 Alpha → 1.0.0)
 
-## Fase 0 — Base del Repo y Documentación ✅
-- [x] Estructura Git y proyecto Godot 4.8 (`Forward Plus` + `Jolt Physics`).
-- [x] Documentación base en `docs/` (`GDD`, `ARCHITECTURE`, `ART_DIRECTION`, `ROADMAP`) ignorada por Godot (`.gdignore`).
-- [x] Paleta y materiales base de la **Opción 3: Low-Poly Limpio Indie**.
-- [x] Autoloads mínimos (`InputBootstrap`, `EventBus`, `EconomyManager`, `ProgressionManager`, `SaveManager`).
-- [x] Sistema *data-driven* (`CarryableData`, `UpgradeData`, `ZoneData` y `.tres` iniciales).
+> Re-clasificamos el hito anterior (`eeacfb7`, 3 zonas estáticas) como **v0.5 Alpha**. Este roadmap organiza el camino completo hacia **v1.0.0** con versiones y subversiones concretas.
 
-## Fase 1 — Vertical Slice Galpón 1 (Prototipo Jugable Base) ✅
-- [x] Jugador FPS (`WASD`, `Shift`, `Espacio`, `Esc`) con raycast de interacción.
-- [x] Carga física estricta de **1 solo ítem** con tiempo de levantamiento y lentitud en cajas pesadas.
-- [x] Contenedor de basura verde (`TrashBin`), mesa de embalaje (`OpenShippingBox`), zona de despacho (`ShippingDock`) y generador continuo (`OrderSpawner`).
-- [x] `BuildPad`s diegéticos en el piso (remodelación de piso/luces + mejora de zorra/asistencia).
-- [x] Portón enrollable (`ShutterGate` — `SECTOR B`) con animación y desbloqueo de zona.
-- [x] HUD mínimo con dinero, checklist de rescate, ítem en mano, barra de esfuerzo y toasts.
+---
 
-## Fase 2 — Remodelación Profunda y Primera Automatización ✅
-- [x] Assets PBR y modelos low-poly modulares (`.glb`) para el Galpón 1, máquinas, camiones y exterior.
-- [x] `ConveyorBelt` motorizada con scroll de textura y centrado automático de cajas.
-- [x] `AutoScanner` láser (+35% de pago y LED verde) y `SorterDiverter` para separar envíos `EXPRESS`.
-- [x] `HandTruck` (zorra física de 3 cajas): apilar/descargar (`F`), empujar (`E`), estacionar (`G`) y despacho/descarte en lote.
-- [x] Guardado/carga JSON (`SaveManager` v2 con volumen) + menú de gestión (`PauseMenu` en `Esc`/`Tab`).
-- [x] Audio procedural (`AudioManager` + 12 efectos `.wav`: pasos, cajas, tacho, embalaje, sellado, escáner, cobro, mejoras, portón, bocina).
+## v0.5 Alpha — Vertical Slice de 3 Zonas Base ✅ *(commit `eeacfb7`)*
+- [x] **0.5.0:** Jugador FPS (`WASD`, `Shift`, `Espacio`), carga física estricta de 1 ítem con esfuerzo/peso, `TrashBin`, `OpenShippingBox`, `ShippingDock`, `OrderSpawner`, `BuildPad`, `ShutterGate`, HUD base y estilo **Opción 3: Low-Poly Limpio Indie**.
+- [x] **0.5.1:** Zorra física (`HandTruck` de 3 cajas), `AudioManager` + 12 `.wav` SFX, `ConveyorBelt`, `AutoScanner`, `SorterDiverter`, `AGVRobot` (01–05), `DeliveryTruck`, `PauseMenu` (`Esc`/`Tab`) y `SaveManager` v2.
+- [x] **0.5.2:** 3 zonas estáticas (`Galpón 1` → `Sector B` → `Parque Industrial + Mirador`), verificadas 28/28 en Godot 4.8 Forward+.
 
-## Fase 3 — Nave Central (Sector B) y Robots ✅
-- [x] Escena completa de `zone_02_main_hall.tscn` (20m × 22m, sucia/abandonada al abrir el portón: 8 basuras y 6 envíos atrasados).
-- [x] Nuevos tipos de paquetes: `Express` (`parcel_express.tres`), `Frágil` (`parcel_fragile.tres`) y `Pallet Pesado` (`crate_pallet_heavy.tres`).
-- [x] Robots autónomos `AGVRobot` (`AGV-01` en G1, `AGV-02/03` en Sector B, `AGV-04/05` en Parque Industrial) y múltiples muelles de despacho (incluyendo `EXPRESS x1.5`).
-- [x] Remodelación propia del Sector B y portón enrollable `PARQUE EXTERIOR`.
+---
 
-## Fase 4 — Parque Industrial y Mirador ✅
-- [x] Patio exterior asfaltado (`zone_03_industrial_park.tscn`) conectando `Nave Express` y `Centro Robótico` + 2 `DeliveryTruck` animados con bonus por lote.
-- [x] Embellecimiento del parque (8 árboles en canteros, cartel monumental y alumbrado público).
-- [x] Torre de Control / Mirador elevada con rampa caminable y terminal de estadísticas (`ParkTerminal`).
-- [x] Verificación integral automatizada (28/28 checks) y 6 capturas Forward+ en Godot 4.8 Vulkan.
+## v0.6 Alpha — Expansión Procedural a 9 Zonas (Superficie Fija) 🚧 *(En curso)*
+- [x] **0.6.0:** Arquitectura de generación procedural determinista por semilla (`run_seed` + `SaveManager` v3): [`ZoneLayoutGenerator`](../src/world/procedural/zone_layout_generator.gd) mantiene la **superficie exacta en `m²`** de cada nave mientras varía semi-aleatoriamente su forma y medidas (`Rectángulo`, `Ancho`, `Forma L-Izq`, `Forma L-Der`, `Forma T`, `Alas Dobles`, `Escalonado Z`, y 3 variantes de Parque Exterior).
+- [x] **0.6.1:** **9 zonas continuas** (`zone_01`..`zone_09`), orden y ubicación inicial aleatoria de estaciones/racks/basura/ítems respetando **cantidades exactas por balanceo**, **3 nuevos tipos de carga** (`Refrigerado`, `Aduana`, `Maquinaria Pesada`), **36 mejoras**, **18 AGVs**, `HUD` con semilla/forma/`m²`, `PauseMenu` con `"Nueva Partida (Nueva Semilla)"` y flag `--seed=N`.
+- [ ] **0.6.2:** Cintas transportadoras elevadas / túneles conectando físicamente zonas consecutivas (`G1 ↔ SB ↔ ... ↔ PK`) + vista minimapa / plano de las 9 formas de la semilla actual en el menú de gestión.
 
-## Próximos pasos opcionales (Post-1.0)
-- [ ] Cintas transportadoras elevadas conectando físicamente Galpón 1 ↔ Sector B ↔ Parque.
-- [ ] Navegación `NavigationAgent3D` con evitación dinámica entre AGVs y paredes.
-- [ ] Audio ambiente industrial sutil, `LightmapGI` horneado y LODs para parques más grandes.
-- [ ] Exportación de ejecutables para Windows/Linux.
+---
+
+## v0.7 Alpha — Profundidad Logística y Vehículos
+- [ ] **0.7.0:** Escáner de mano portátil (apuntar y escanear etiquetas manualmente con beep + bonus antes de los arcos láser) y manifiestos de pedido.
+- [ ] **0.7.1:** **SLA / Temporizadores** en envíos `EXPRESS`, **cadena de frío** (`parcel_cold` pierde bonus si tarda demasiado afuera) y **daño medido** en `FRÁGIL` por impactos reales de física.
+- [ ] **0.7.2:** **Autoelevador / transpaleta conducible** para mover pallets y `Maquinaria Pesada` (`38 kg`) sin penalización de velocidad.
+
+---
+
+## v0.8 Beta — Automatización Avanzada, IA y Eventos
+- [ ] **0.8.0:** Navegación `NavigationAgent3D` horneada dinámicamente por semilla (evitación real de paredes, pilares, racks y otros AGVs en formas L/T/Z/Alas).
+- [ ] **0.8.1:** Brazos robóticos de embalaje, cintas curvas/bifurcadoras configurables y **colocación libre en grilla** (`ghost preview`) dentro de cada nave.
+- [ ] **0.8.2:** **Operarios NPC contratables** (limpieza, acarreo y muelles) + eventos de demanda (*Hot Sale*, *Cyber Monday*, *Fiestas*) con picos de volumen y multiplicadores.
+
+---
+
+## v0.9 Beta — Pulido Visual, Audio Inmersivo y Rendimiento
+- [ ] **0.9.0:** Audio ambiente industrial por zona (zumbido fluorescente viejo → silencio limpio al remodelar, frío en Sector C, exterior con viento/camiones en Parque), SFX de impacto por material y música opcional.
+- [ ] **0.9.1:** Culling/streaming inteligente de zonas lejanas, sombras optimizadas, perfiles gráficos (`Bajo/Medio/Alto`), tutorial contextual no intrusivo y accesibilidad (FOV, sensibilidad de mouse, remapeo de teclas).
+- [ ] **0.9.2:** **Prestigio / Segunda Sucursal Regional**, logros internos, estadísticas históricas (ingresos/min, eficiencia por sector) y balance económico final con playtest completo.
+
+---
+
+## v1.0.0 — Lanzamiento Estable
+- [ ] Suite completa de QA manual + E2E multi-semilla sin regresiones.
+- [ ] Builds exportadas y probadas para **Windows (`.exe`)** y **Linux**.
+- [ ] Guía rápida en-juego, créditos y estabilidad de guardado con migración de versiones.

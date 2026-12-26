@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Minimal crisp HUD displaying cash, dynamic objective, automation stats, prompts, and cart/item badge.
+## Minimal crisp HUD displaying cash, dynamic 9-zone objective, seed/shape/area metadata, automation stats, and cart/item badge.
 
 var _toast_tween: Tween
 
@@ -27,6 +27,7 @@ func _ready() -> void:
 	EventBus.money_changed.connect(_update_money)
 	EventBus.backlog_progress_changed.connect(_on_backlog_progress_changed)
 	EventBus.backlog_cleared.connect(_on_backlog_cleared)
+	EventBus.zone_unlocked.connect(_on_zone_unlocked)
 	EventBus.automation_stats_changed.connect(_refresh_empire_hud)
 	EventBus.state_loaded.connect(_refresh_empire_hud)
 	EventBus.hud_toast_requested.connect(_show_toast)
@@ -48,39 +49,55 @@ func _update_money(new_amount: int, _delta: int) -> void:
 func _refresh_empire_hud() -> void:
 	var s: Dictionary = ProgressionManager.get_automation_summary()
 	objective_label.text = ProgressionManager.get_next_objective_text()
-	stats_label.text = "x%.2f  |  AGV: %d  |  %d%% auto" % [
+	var active_zid: StringName = ProgressionManager.get_active_zone_id()
+	var ztag: String = String(ProgressionManager.ZONE_SHORT.get(active_zid, "G1"))
+	var lay: Dictionary = ProgressionManager.zone_layouts.get(active_zid, {})
+	var shape_str: String = ""
+	if not lay.is_empty():
+		shape_str = " · %s (%d m²)" % [String(lay.get("shape_name", "")), int(round(float(lay.get("area_m2", 0.0))))]
+	stats_label.text = "v0.6.1 #%d | x%.2f | AGV %d/%d | %d%% | Z %d/%d" % [
+		s["run_seed"],
 		EconomyManager.payout_multiplier,
 		s["agv_count"],
+		s["agv_max"],
 		s["completion_pct"],
+		s["zones_open"],
+		s["zones_total"],
 	]
 	if s["completion_pct"] >= 100:
-		trash_label.text = "Parque al 100% ✓"
+		trash_label.text = "Parque 9/9 al 100% ✓"
 		orders_label.text = "Todo automatizado"
-	elif ProgressionManager.is_backlog_cleared(&"zone_02"):
-		trash_label.text = "Sector B rescatado ✓"
+	elif active_zid == &"zone_09":
+		trash_label.text = "PK%s" % shape_str
+		orders_label.text = "Activá los 2 hubs y el parque verde"
+	elif ProgressionManager.is_backlog_cleared(active_zid):
+		trash_label.text = "%s%s — rescatado ✓" % [ztag, shape_str]
 		orders_label.text = "Operación activa"
-	elif ProgressionManager.is_backlog_cleared(&"zone_01") and not ProgressionManager.is_zone_unlocked(&"zone_02"):
-		trash_label.text = "G1 rescatado ✓"
-		orders_label.text = "Operación activa"
+
+
+func _on_zone_unlocked(_zone_id: StringName) -> void:
+	_refresh_empire_hud()
 
 
 func _on_backlog_progress_changed(zone_id: StringName, trash_done: int, trash_total: int, orders_done: int, orders_total: int) -> void:
 	if trash_total == 0 and orders_total == 0:
 		return
-	var active_zone: StringName = &"zone_01"
-	if ProgressionManager.is_backlog_cleared(&"zone_01") and ProgressionManager.is_zone_unlocked(&"zone_02"):
-		active_zone = &"zone_02"
+	var active_zone: StringName = ProgressionManager.get_active_zone_id()
 	if zone_id != active_zone:
 		return
 	if ProgressionManager.is_backlog_cleared(zone_id):
-		_on_backlog_cleared(zone_id)
+		_refresh_empire_hud()
 		return
-	var ztag: String = "G1" if zone_id == &"zone_01" else "Sector B"
+	var ztag: String = String(ProgressionManager.ZONE_SHORT.get(zone_id, String(zone_id)))
+	var lay: Dictionary = ProgressionManager.zone_layouts.get(zone_id, {})
+	var shape_str: String = ""
+	if not lay.is_empty():
+		shape_str = " · %s (%d m²)" % [String(lay.get("shape_name", "")), int(round(float(lay.get("area_m2", 0.0))))]
 	if trash_done >= trash_total and orders_done >= orders_total:
-		trash_label.text = "%s rescatado ✓" % ztag
+		trash_label.text = "%s%s — rescatado ✓" % [ztag, shape_str]
 		orders_label.text = "Operación activa"
 	else:
-		trash_label.text = "%s Basura: %d/%d" % [ztag, trash_done, trash_total]
+		trash_label.text = "%s%s  Basura: %d/%d" % [ztag, shape_str, trash_done, trash_total]
 		orders_label.text = "%s Pendientes: %d/%d" % [ztag, orders_done, orders_total]
 
 

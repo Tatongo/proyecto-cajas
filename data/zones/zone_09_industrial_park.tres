@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ZoneData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/zone_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/items/parcel_express.tres" id="2_res"]
+[ext_resource type="Resource" path="res://data/items/parcel_fragile.tres" id="3_res"]
+[ext_resource type="Resource" path="res://data/items/crate_machinery.tres" id="4_res"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"zone_09"
+zone_index = 8
+short_tag = "PK"
+display_name = "Parque Industrial Exterior"
+unlock_cost = 35000
+target_area_m2 = 1976.0
+is_outdoor_park = true
+accent_color = Color(0.18, 0.62, 0.4, 1)
+unlocked_by_default = false
+initial_trash_count = 0
+initial_loose_count = 0
+initial_backlog_count = 0
+order_spawn_interval = 4.2
+backlog_items = Array[CarryableData]([])
+spawn_pool = Array[CarryableData]([ExtResource("2_res"), ExtResource("3_res"), ExtResource("4_res")])
+has_hand_truck = false
+has_sorter_express = false
+agv_count = 2
+agv_start_number = 17
+
+next_zone_id = &""
+exit_gate_title = ""

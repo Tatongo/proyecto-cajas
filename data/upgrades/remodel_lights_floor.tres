@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"remodel_lights_floor"
 display_name = "Renovar piso y luces LED"
-description = "Cambia el concreto sucio por epoxi limpio, ilumina el galpón y suma +25% al valor de cada envío."
+description = "Epoxi limpio y LEDs en Galpón 1 (+25% valor de envíos)."
 category = 1
 cost = 120
 required_zone_id = &"zone_01"

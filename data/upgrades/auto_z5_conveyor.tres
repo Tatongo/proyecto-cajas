@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/upgrade_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"auto_z5_conveyor"
+display_name = "Rodillos Pesados + Asistencia"
+description = "Cinta reforzada y mejora de movilidad con cargas pesadas."
+category = 2
+cost = 4800
+required_zone_id = &"zone_05"
+requires_backlog_cleared = false
+required_upgrades = Array[StringName]([])
+payout_bonus_add = 0.0
+heavy_speed_bonus_add = 0.18
+lift_time_multiplier = 0.8

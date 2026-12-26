@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CarryableData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/carryable_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"parcel_customs"
+display_name = "Carga de Aduana"
+kind = 2
+size_tier = 1
+zone_tag = 6
+weight_kg = 11.0
+pickup_time = 0.3
+speed_multiplier = 0.82
+allow_sprint = true
+allow_jump = true
+payout = 220
+is_fragile = false
+mesh_size = Vector3(0.58, 0.46, 0.5)
+box_color = Color(0.78, 0.69, 0.56, 1)
+label_color = Color(0.12, 0.72, 0.68, 1)
