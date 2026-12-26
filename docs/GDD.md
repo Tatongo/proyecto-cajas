@@ -35,6 +35,34 @@ Cada partida usa una **semilla determinista (`run_seed`)**: la **superficie exac
 
 ---
 
-## 4. Roadmap Completo
+## 4. Escala Titánica (6–10h Solo / ~3h Co-op) y Multijugador Cooperativo
+
+La meta de diseño para **v1.0** es que rescatar y automatizar las **9 zonas** se sienta como una **tarea titánica**:
+- **Solo (1 jugador):** **6 a 10 horas** totales (apoyándose en zorra, cintas, autoelevador, AGVs y operarios NPC contratables para aliviar la escala).
+- **Cooperativo (3–4 amigos):** **~3 horas** intensas y muy divertidas coordinando roles y sectores en simultáneo.
+
+### Presets de Campaña (previstos en `v0.7.0`)
+- **`Titánica` (experiencia principal):** mayor volumen de basura, embalaje, backlogs y costos de expansión calibrados para 6–10h solo / ~3h en co-op.
+- **`Estándar` / `Rápida`:** curva reducida como la de `v0.6.1` para pruebas rápidas o sesiones cortas.
+
+### Presupuesto de Duración Objetivo (Preset Titánico)
+
+| Tramo | Zonas | Solo (1 jugador) | Co-op (3–4 amigos) |
+| :--- | :--- | ---: | ---: |
+| Arranque y rescate inicial | `G1` + `Sector B` | `~60–90 min` | `~25–35 min` |
+| Expansión especializada | `Sectores C, D, E, F` | `~2.5–4 h` | `~70–90 min` |
+| Alta escala y cierre | `Sectores G, H` + `Parque Industrial` | `~2.5–4 h` | `~60–75 min` |
+| **Total aproximado** | **9 zonas** | **`6–10 h`** | **`~3 h`** |
+
+### Mecánicas Pensadas para Disfrutar con Amigos
+- **División orgánica de roles:** mientras uno limpia basura y recicla, otro embala y escanea, otro opera la zorra/autoelevador y otro optimiza cintas y portones.
+- ***Team Lift* (levantamiento cooperativo):** dos jugadores pueden levantar juntos `Maquinaria Pesada` (`38 kg`) o pallets al doble de velocidad y sin penalización severa.
+- **Pase / lanzamiento de cajas livianas:** cadenas humanas divertidas pasando paquetes `SMALL`/`EXPRESS` hacia cintas o muelles (con riesgo físico real en `FRÁGIL`).
+- **Pings 3D (`Q`):** marcar una caja urgente, un sector sucio o un `BuildPad` para pedir ayuda al equipo.
+- **Drop-in / Drop-out y economía compartida:** los amigos entran y salen sobre la partida guardada del Host, con estadísticas amistosas por jugador al cerrar cada sector (cajas despachadas, basura reciclada, distancia recorrida).
+
+---
+
+## 5. Roadmap Completo
 
 Ver el desglose detallado de **v0.5 Alpha → v0.6.x → v0.7.x → v0.8.x → v0.9.x → v1.0.0** en [`docs/ROADMAP.md`](ROADMAP.md).

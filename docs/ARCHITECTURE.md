@@ -49,3 +49,22 @@ main.gd (--no-save / --seed=N / SaveManager.load_game)
 - **Portones dinámicos:** `ShutterGate` soporta `front_material` personalizado (`SECTOR B`, `PARQUE EXTERIOR`) y `GateLabel` `Label3D` dinámico para `SECTOR C..H`.
 - **Remodelado multi-losa:** `WarehouseZone.remodel_floor_meshes` reemplaza el material de todas las losas de piso en formas `L/T/Alas/Z`.
 - **CLI útiles:** `--no-save` omite cargar el guardado; `--seed=123456` fuerza una semilla exacta al iniciar.
+
+---
+
+## 5. Diseño Preparado para Multijugador Co-op (ENet Host-Authoritative)
+
+El diseño procedural actual por semilla deja una base ideal para sumar **cooperativo de 2 a 4 jugadores** en `v0.8.0` (preparando los contratos desde `v0.6.2`):
+
+- **Ventaja clave de `run_seed`:** El Host (peer `1`) **no envía mallas ni escenas** por red; transmite únicamente `run_seed` + el snapshot/deltas de estado. Cada cliente reconstruye exactamente las mismas 9 zonas en local con **cero tráfico de geometría**.
+- **Autoridad estricta en Host (peer `1`):**
+  - `EconomyManager`, `ProgressionManager`, `OrderSpawner`, `AGVRobot`, `DeliveryTruck` y `ShippingDock` ejecutan su lógica solo en el Host.
+  - Los clientes envían RPCs de solicitud (`request_interact`, `request_pickup`, `request_drop`, `request_throw`, `request_purchase`) y reciben confirmación/estado replicado.
+- **Propiedad exclusiva y *Team Lift*:**
+  - `CarryableItem` y `HandTruck` reservarán `carrier_peer_id: int` (`0` = libre) y `secondary_carrier_peer_id: int` para el levantamiento cooperativo de cargas pesadas (`Maquinaria Pesada` y pallets), evitando duplicaciones o conflictos entre amigos.
+- **Persistencia parcial multi-sesión (`SaveManager` v4):**
+  - Cada ítem inicial recibe un ID determinista (`zone_id + ":" + spawn_index`). El archivo guardado registra qué ítems ya fueron limpiados/despachados y los ítems activos extra, permitiendo pausar y retomar una campaña **titánica de 6–10 horas** en múltiples sesiones sin re-spawnear trabajo ya hecho.
+- **Avatares y sincronización ligera:**
+  - Cada jugador conectado instancia un avatar low-poly visible para los demás peers (casco y chaleco de color asignado, nameplate `Label3D`, estado de caja en mano / zorra / vehículo).
+  - La posición/rotación de jugadores y paquetes activos usa `MultiplayerSynchronizer` con interpolación/compresión de snapshots (y fallback listo para Steam/Relay más adelante sin cambiar el gameplay).
+
